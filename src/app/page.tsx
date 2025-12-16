@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import JobFilters from '@/components/JobFilters';
 import AddJobModal from '@/components/AddJobModal';
+import Link from "next/link";
 
 interface Job {
     id: string;
@@ -156,6 +157,7 @@ export default function Home() {
                                         </td>
                                         <td className="px-6 py-4 text-sm text-gray-700">{job.stage}</td>
                                         <td className="px-6 py-4 text-sm text-gray-500">{job.date_applied}</td>
+                                        {/* Inside src/app/page.tsx, look for the Actions column <td> */}
                                         <td className="px-6 py-4 text-sm">
                                             <div className="flex gap-3">
                                                 {job.link && (
@@ -163,7 +165,13 @@ export default function Home() {
                                                         Job Link
                                                     </a>
                                                 )}
-                                                <button className="text-gray-400 hover:text-gray-600">Details</button>
+                                                {/* UPDATE THIS LINE: */}
+                                                <Link
+                                                    href={`/jobs/${job.id}`}
+                                                    className="text-gray-500 hover:text-gray-800 font-medium hover:underline"
+                                                >
+                                                    Details
+                                                </Link>
                                             </div>
                                         </td>
                                     </tr>
