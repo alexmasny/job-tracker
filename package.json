@@ -3,12 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "dev": "dotenvx run -- next dev",
+    "build": "dotenvx run -- next build",
+    "start": "dotenvx run -- next start",
+    "lint": "next lint"
   },
   "dependencies": {
+    "@dotenvx/dotenvx": "^1.51.2",
+    "csv-parse": "^6.1.0",
+    "google-auth-library": "^10.5.0",
+    "google-spreadsheet": "^5.0.2",
     "next": "16.0.10",
     "react": "19.2.1",
     "react-dom": "19.2.1"

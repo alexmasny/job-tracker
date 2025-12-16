@@ -1,65 +1,186 @@
-import Image from "next/image";
+// src/app/page.tsx
+'use client';
+import { useEffect, useState, useMemo } from 'react';
+import JobFilters from '@/components/JobFilters';
+import AddJobModal from '@/components/AddJobModal';
+
+interface Job {
+    id: string;
+    company: string;
+    role: string;
+    status: string;
+    stage: string;
+    link: string;
+    date_applied: string;
+    notes: string;
+}
 
 export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    const [jobs, setJobs] = useState<Job[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    // Filter State
+    const [filters, setFilters] = useState<{
+        status: string[];
+        stage: string[];
+        company: string[];
+    }>({
+        status: [], // Empty means "Show default active", but we'll handle logic below
+        stage: [],
+        company: []
+    });
+
+    // Fetch Jobs
+    const fetchJobs = async () => {
+        setLoading(true);
+        try {
+            const res = await fetch('/api/jobs');
+            const json = await res.json();
+            if (json.success) {
+                setJobs(json.data);
+            }
+        } catch (error) {
+            console.error('Failed to load jobs', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchJobs();
+    }, []);
+
+    // Filter Logic
+    const filteredJobs = useMemo(() => {
+        return jobs.filter(job => {
+            // 1. Status Filter
+            if (filters.status.length > 0) {
+                // If user explicitly checked boxes, show only those
+                if (!filters.status.includes(job.status)) return false;
+            } else {
+                // DEFAULT BEHAVIOR: Hide 'No hire', 'Done', 'No answer' if no filters selected
+                // This shows only "Active" jobs initially
+                const archiveStatuses = ['No hire', 'Done', 'No answer', 'Rejected'];
+                if (archiveStatuses.includes(job.status)) return false;
+            }
+
+            // 2. Stage Filter
+            if (filters.stage.length > 0 && !filters.stage.includes(job.stage)) return false;
+
+            // 3. Company Filter
+            if (filters.company.length > 0 && !filters.company.includes(job.company)) return false;
+
+            return true;
+        });
+    }, [jobs, filters]);
+
+    // Handler for filter changes
+    const handleFilterChange = (category: 'status' | 'stage' | 'company', value: string) => {
+        setFilters(prev => {
+            const current = prev[category];
+            const updated = current.includes(value)
+                ? current.filter(item => item !== value) // Remove if exists
+                : [...current, value]; // Add if doesn't exist
+            return { ...prev, [category]: updated };
+        });
+    };
+
+    return (
+        <main className="min-h-screen bg-gray-50 flex flex-col">
+            {/* Navbar */}
+            <header className="bg-white border-b border-gray-200 px-8 py-4 flex justify-between items-center sticky top-0 z-10">
+                <div className="flex items-center gap-4">
+                    <h1 className="text-2xl font-bold text-gray-900">JobTracker</h1>
+                    <span className="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                {filteredJobs.length} Active Results
+            </span>
+                </div>
+                <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium transition shadow-sm flex items-center gap-2"
+                >
+                    <span>+</span> Add Application
+                </button>
+            </header>
+
+            <div className="flex-1 max-w-[1600px] w-full mx-auto p-8 flex gap-8 items-start">
+
+                {/* Left Sidebar Filters */}
+                <JobFilters
+                    jobs={jobs}
+                    selectedFilters={filters}
+                    onFilterChange={handleFilterChange}
+                    onClear={() => setFilters({ status: [], stage: [], company: [] })}
+                />
+
+                {/* Main Content Table */}
+                <div className="flex-1 bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                    {loading ? (
+                        <div className="p-12 text-center text-gray-500">Loading your applications...</div>
+                    ) : filteredJobs.length === 0 ? (
+                        <div className="p-12 text-center text-gray-500">
+                            No jobs match your filters.
+                            <button onClick={() => setFilters({ status: [], stage: [], company: [] })} className="text-blue-600 hover:underline ml-1">
+                                Clear filters
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead className="bg-gray-50 text-gray-600 text-xs uppercase font-semibold tracking-wider">
+                                <tr>
+                                    <th className="px-6 py-4 border-b">Company & Role</th>
+                                    <th className="px-6 py-4 border-b">Status</th>
+                                    <th className="px-6 py-4 border-b">Stage</th>
+                                    <th className="px-6 py-4 border-b">Date Applied</th>
+                                    <th className="px-6 py-4 border-b">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100">
+                                {filteredJobs.map((job) => (
+                                    <tr key={job.id} className="hover:bg-blue-50/30 transition group">
+                                        <td className="px-6 py-4">
+                                            <div className="font-medium text-gray-900">{job.company}</div>
+                                            <div className="text-sm text-gray-500">{job.role}</div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            {/* Badge Logic */}
+                                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                          ${job.status === 'Interviewing' ? 'bg-green-100 text-green-800' :
+                                                job.status === 'Waiting' ? 'bg-yellow-100 text-yellow-800' :
+                                                    job.status === 'No hire' ? 'bg-gray-100 text-gray-600' :
+                                                        'bg-blue-100 text-blue-800'}`}>
+                          {job.status}
+                        </span>
+                                        </td>
+                                        <td className="px-6 py-4 text-sm text-gray-700">{job.stage}</td>
+                                        <td className="px-6 py-4 text-sm text-gray-500">{job.date_applied}</td>
+                                        <td className="px-6 py-4 text-sm">
+                                            <div className="flex gap-3">
+                                                {job.link && (
+                                                    <a href={job.link} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 font-medium">
+                                                        Job Link
+                                                    </a>
+                                                )}
+                                                <button className="text-gray-400 hover:text-gray-600">Details</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Add Job Modal */}
+            <AddJobModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                onSuccess={fetchJobs}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+        </main>
+    );
 }

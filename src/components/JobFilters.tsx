@@ -1,0 +1,113 @@
+// src/components/JobFilters.tsx
+import React from 'react';
+
+interface Job {
+    id: string;
+    company: string;
+    role: string;
+    status: string;
+    stage: string;
+}
+
+interface FilterProps {
+    jobs: Job[];
+    selectedFilters: {
+        status: string[];
+        stage: string[];
+        company: string[];
+    };
+    onFilterChange: (category: 'status' | 'stage' | 'company', value: string) => void;
+    onClear: () => void;
+}
+
+export default function JobFilters({ jobs, selectedFilters, onFilterChange, onClear }: FilterProps) {
+    // Extract unique values for dynamic filters
+    const uniqueStatuses = Array.from(new Set(jobs.map(j => j.status))).sort();
+    const uniqueStages = Array.from(new Set(jobs.map(j => j.stage))).sort();
+    // For companies, we might have too many, so we limit or just show top 5 + search in future
+    // For now, let's show all but sorted
+    const uniqueCompanies = Array.from(new Set(jobs.map(j => j.company))).sort();
+
+    // Define logical order for Status if possible, otherwise alphabetical
+    const statusOrder = ['Interviewing', 'Waiting', 'Decision needed', 'No hire', 'Done', 'No answer'];
+
+    // Sort statuses based on the priority list above
+    const sortedStatuses = uniqueStatuses.sort((a, b) => {
+        const idxA = statusOrder.indexOf(a);
+        const idxB = statusOrder.indexOf(b);
+        if (idxA === -1 && idxB === -1) return a.localeCompare(b);
+        if (idxA === -1) return 1;
+        if (idxB === -1) return -1;
+        return idxA - idxB;
+    });
+
+    return (
+        <div className="w-64 flex-shrink-0 pr-6 border-r border-gray-200">
+            <div className="flex justify-between items-center mb-4">
+                <h2 className="font-bold text-gray-700">Filters</h2>
+                {(selectedFilters.status.length > 0 || selectedFilters.stage.length > 0 || selectedFilters.company.length > 0) && (
+                    <button onClick={onClear} className="text-xs text-blue-600 hover:underline">
+                        Clear all
+                    </button>
+                )}
+            </div>
+
+            {/* Status Filter */}
+            <div className="mb-6">
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Status</h3>
+                <div className="space-y-2">
+                    {sortedStatuses.map(status => (
+                        <label key={status} className="flex items-center space-x-2 cursor-pointer group">
+                            <input
+                                type="checkbox"
+                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                checked={selectedFilters.status.includes(status)}
+                                onChange={() => onFilterChange('status', status)}
+                            />
+                            <span className={`text-sm ${selectedFilters.status.includes(status) ? 'font-medium text-blue-700' : 'text-gray-600 group-hover:text-gray-900'}`}>
+                {status}
+              </span>
+                        </label>
+                    ))}
+                </div>
+            </div>
+
+            {/* Stage Filter */}
+            <div className="mb-6">
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Where it stopped?</h3>
+                <div className="flex flex-wrap gap-2">
+                    {uniqueStages.map(stage => (
+                        <button
+                            key={stage}
+                            onClick={() => onFilterChange('stage', stage)}
+                            className={`px-2 py-1 text-xs rounded-full border transition-colors
+                ${selectedFilters.stage.includes(stage)
+                                ? 'bg-blue-100 border-blue-200 text-blue-800 font-medium'
+                                : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'}`}
+                        >
+                            {stage}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {/* Company Filter (Optional: Collapsible in future) */}
+            <div className="mb-6">
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Company</h3>
+                <div className="max-h-48 overflow-y-auto space-y-1 custom-scrollbar">
+                    {uniqueCompanies.map(company => (
+                        <label key={company} className="flex items-center space-x-2 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                checked={selectedFilters.company.includes(company)}
+                                onChange={() => onFilterChange('company', company)}
+                            />
+                            <span className="text-sm text-gray-600 truncate" title={company}>{company}</span>
+                        </label>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
