@@ -38,18 +38,28 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
             const jobRow = jobRows.find(r => (r.get('id') || r._rawData[0]) === id);
 
             if (jobRow) {
+                // --- UPDATED SECTION START ---
+                // Allow updating core details
+                if (body.company !== undefined) jobRow.set('company', body.company);
+                if (body.role !== undefined) jobRow.set('role', body.role);
+                if (body.link !== undefined) jobRow.set('link', body.link);
+
+                // Existing status updates
                 if (body.status) jobRow.set('status', body.status);
                 if (body.stage) jobRow.set('stage', body.stage);
                 if (body.notes) jobRow.set('notes', body.notes);
+                // --- UPDATED SECTION END ---
+
                 await jobRow.save();
             }
         }
 
         if (body.type === 'ADD_ACTIVITY') {
+            // ... (keep existing logic)
             await activitiesSheet.addRow({
                 id: crypto.randomUUID(),
                 job_id: id,
-                date: body.date, // Already formatted by frontend
+                date: body.date,
                 action: body.action,
                 notes: body.notes || ''
             });

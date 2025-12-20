@@ -1,6 +1,7 @@
 // src/lib/store.ts
 import { loadSheets } from '@/lib/googleSheets';
 import { GoogleSpreadsheetRow } from 'google-spreadsheet';
+import { normalizeDate } from '@/lib/dateUtils';
 
 // --- TYPES ---
 export interface Activity {
@@ -40,7 +41,7 @@ function mapJob(row: GoogleSpreadsheetRow): Job {
         status: row.get('status') || row._rawData[3],
         stage: row.get('stage') || row._rawData[4],
         link: row.get('link') || row._rawData[5],
-        date_applied: row.get('date_applied') || row._rawData[6],
+        date_applied: normalizeDate(row.get('date_applied') || row._rawData[6]), // <--- FIX HERE
         notes: row.get('notes') || row._rawData[7],
         activities: [] // Will be filled later
     };
@@ -51,7 +52,7 @@ function mapActivity(row: GoogleSpreadsheetRow): Activity {
     return {
         id: row.get('id') || row._rawData[0],
         job_id: row.get('job_id') || row._rawData[1],
-        date: row.get('date') || row._rawData[2],
+        date: normalizeDate(row.get('date') || row._rawData[2]),
         action: row.get('action') || row._rawData[3],
         notes: row.get('notes') || row._rawData[4],
     };
