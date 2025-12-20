@@ -141,10 +141,15 @@ export default function Home() {
                                 <tbody className="divide-y divide-gray-100">
                                 {filteredJobs.map((job) => (
                                     <tr key={job.id} className="hover:bg-blue-50/30 transition group">
+                                        <Link
+                                            href={`/jobs/${job.id}`}
+                                            className="text-gray-500 hover:text-gray-800 font-medium hover:underline"
+                                        >
                                         <td className="px-6 py-4">
                                             <div className="font-medium text-gray-900">{job.company}</div>
                                             <div className="text-sm text-gray-500">{job.role}</div>
                                         </td>
+                                        </Link>
                                         <td className="px-6 py-4">
                                             {/* Badge Logic */}
                                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
@@ -165,13 +170,6 @@ export default function Home() {
                                                         Job Link
                                                     </a>
                                                 )}
-                                                {/* UPDATE THIS LINE: */}
-                                                <Link
-                                                    href={`/jobs/${job.id}`}
-                                                    className="text-gray-500 hover:text-gray-800 font-medium hover:underline"
-                                                >
-                                                    Details
-                                                </Link>
                                             </div>
                                         </td>
                                     </tr>
