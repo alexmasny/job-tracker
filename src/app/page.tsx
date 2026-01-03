@@ -91,7 +91,7 @@ export default function Home() {
                 <div className="flex items-center gap-4">
                     <h1 className="text-2xl font-bold text-gray-900">JobTracker</h1>
                     <span className="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">
-                {filteredJobs.length} Active Results
+                {filteredJobs.length} Results
             </span>
                 </div>
                 <button
