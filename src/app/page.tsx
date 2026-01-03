@@ -22,12 +22,13 @@ export default function Home() {
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     // Filter State
+    // Default: 'Waiting' is selected, so the user sees active tasks first.
     const [filters, setFilters] = useState<{
         status: string[];
         stage: string[];
         company: string[];
     }>({
-        status: [], // Empty means "Show default active", but we'll handle logic below
+        status: ['Waiting','Interviewing'],
         stage: [],
         company: []
     });
@@ -57,14 +58,10 @@ export default function Home() {
         return jobs.filter(job => {
             // 1. Status Filter
             if (filters.status.length > 0) {
-                // If user explicitly checked boxes, show only those
+                // Show only selected statuses
                 if (!filters.status.includes(job.status)) return false;
-            } else {
-                // DEFAULT BEHAVIOR: Hide 'No hire', 'Done', 'No answer' if no filters selected
-                // This shows only "Active" jobs initially
-                const archiveStatuses = ['No hire', 'Done', 'No answer', 'Rejected'];
-                if (archiveStatuses.includes(job.status)) return false;
             }
+            // ELSE: If filters.status is empty, we show EVERYTHING (no hidden archive)
 
             // 2. Stage Filter
             if (filters.stage.length > 0 && !filters.stage.includes(job.stage)) return false;
