@@ -1,67 +1,24 @@
-// src/app/api/jobs/route.ts
+// src/app/api/jobs/[id]/route.ts
 import { NextResponse } from 'next/server';
 import { loadSheets } from '@/lib/googleSheets';
 import { getCachedData, invalidateCache } from '@/lib/store';
 
-export async function GET(request: Request) {
+// GET: Fetch Single Job
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
+
     try {
-        const { searchParams } = new URL(request.url);
-        const force = searchParams.get('refresh') === 'true';
+        // 1. Get from Cache (Fast!)
+        const { jobs } = await getCachedData();
+        const job = jobs.find(j => j.id === id);
 
-        const data = await getCachedData(force);
-        return NextResponse.json({ success: true, data: data.jobs });
-    } catch (error) {
-        console.error('API Error:', error);
-        return NextResponse.json({ success: false, error: 'Failed to fetch jobs' }, { status: 500 });
-    }
-}
-
-export async function POST(request: Request) {
-    try {
-        const body = await request.json();
-        const { jobsSheet, activitiesSheet } = await loadSheets();
-
-        // --- DATE HANDLING START ---
-        let finalDate = new Date().toLocaleDateString('de-DE'); // Default fallback
-
-        if (body.date) {
-            // Convert YYYY-MM-DD (Input) -> DD.MM.YYYY (Sheet)
-            const parts = body.date.split('-'); // [2025, 01, 15]
-            if (parts.length === 3) {
-                finalDate = `${parts[2]}.${parts[1]}.${parts[0]}`;
-            }
+        if (!job) {
+            return NextResponse.json({ success: false, error: 'Job not found' }, { status: 404 });
         }
-        // --- DATE HANDLING END ---
 
-        // 1. Add Job to Sheet
-        const newJobId = crypto.randomUUID();
-        await jobsSheet.addRow({
-            id: newJobId,
-            company: body.company,
-            role: body.role,
-            status: 'Waiting',
-            stage: 'CV',
-            link: body.link,
-            date_applied: finalDate, // Use our custom date
-            notes: body.notes || ''
-        });
-
-        // 2. Add Initial Activity
-        await activitiesSheet.addRow({
-            id: crypto.randomUUID(),
-            job_id: newJobId,
-            date: finalDate,         // Use our custom date here too
-            action: '📨 Bewerbung abgeschickt',
-            notes: 'Initial application'
-        });
-
-        // 3. Clear Cache
-        invalidateCache();
-
-        return NextResponse.json({ success: true, message: 'Job added' });
+        return NextResponse.json({ success: true, data: job });
     } catch (error) {
-        console.error('API Error:', error);
-        return NextResponse.json({ success: false, error: 'Failed to add job' }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to fetch job' }, { status: 500 });
     }
 }
 
@@ -135,3 +92,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         return NextResponse.json({ success: false, error: 'Update failed' }, { status: 500 });
     }
 }
+
+
