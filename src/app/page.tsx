@@ -1,9 +1,8 @@
-// src/app/page.tsx
 'use client';
 import { useEffect, useState, useMemo } from 'react';
 import JobFilters from '@/components/JobFilters';
 import AddJobModal from '@/components/AddJobModal';
-import Link from "next/link";
+import Link from 'next/link';
 
 interface Job {
     id: string;
@@ -143,12 +142,11 @@ export default function Home() {
                                             <div className="text-sm text-gray-500">{job.role}</div>
                                         </td>
                                         <td className="px-6 py-4">
-                                            {/* Badge Logic */}
-                                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
                           ${job.status === 'Interviewing' ? 'bg-green-100 text-green-800' :
-                                                job.status === 'Waiting' ? 'bg-yellow-100 text-yellow-800' :
-                                                    job.status === 'No hire' ? 'bg-gray-100 text-gray-600' :
-                                                        'bg-blue-100 text-blue-800'}`}>
+                             job.status === 'Waiting' ? 'bg-yellow-100 text-yellow-800' :
+                                 job.status === 'No hire' ? 'bg-gray-100 text-gray-600' :
+                                     'bg-blue-100 text-blue-800'}`}>
                           {job.status}
                         </span>
                                         </td>
