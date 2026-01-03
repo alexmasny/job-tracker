@@ -178,11 +178,15 @@ export default function Home() {
                 </div>
             </div>
 
-            {/* Add Job Modal */}
             <AddJobModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                onSuccess={fetchJobs}
+                onSuccess={() => {
+                    fetchJobs();
+                    // Keep the 'Waiting' filter active even after adding a new job
+                    // or you can set it to empty [] if you want to see the new job immediately regardless of status
+                    setFilters(prev => ({...prev, status: ['Waiting']}));
+                }}
             />
         </main>
     );
