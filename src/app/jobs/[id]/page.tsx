@@ -32,7 +32,7 @@ interface JobDetail {
     link: string;
     date_applied: string;
     notes: string;
-    activities: Activity[];
+    activities: Activity[]; // We strictly expect an array
 }
 
 // Helper: Convert "15.01.2025" -> "2025-01-15" for HTML Input
@@ -64,28 +64,34 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
     // Ref to scroll to notes when "Ablehnung" is clicked
     const notesInputRef = useRef<HTMLTextAreaElement>(null);
 
-    // Fetch Data
     const fetchJob = async () => {
-        try {
-            const res = await fetch(`/api/jobs/${id}`);
-            const json = await res.json();
-            if (json.success) {
-                setJob(json.data);
-                // Initialize edit form with correct data
-                setEditForm({
-                    company: json.data.company,
-                    role: json.data.role,
-                    link: json.data.link,
-                    // Convert "DD.MM.YYYY" to "YYYY-MM-DD" for the input
-                    date_applied: toInputDate(json.data.date_applied)
-                });
-            }
-        } catch (e) {
-            console.error(e);
-        } finally {
-            setLoading(false);
-        }
-    };
+  try {
+    const res = await fetch(`/api/jobs/${id}`);
+    const json = await res.json();
+
+    if (json.success) {
+      // CLEAN FIX: Sanitize data here. Ensure activities is ALWAYS an array.
+      const safeJob = {
+        ...json.data,
+        activities: Array.isArray(json.data.activities) ? json.data.activities : []
+      };
+
+      setJob(safeJob);
+
+      // Initialize edit form
+      setEditForm({
+          company: json.data.company,
+          role: json.data.role,
+          link: json.data.link,
+          date_applied: toInputDate(json.data.date_applied)
+      });
+    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    setLoading(false);
+  }
+};
 
     useEffect(() => {
         fetchJob();
@@ -251,7 +257,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                         onChange={(e) => updateJobField('status', e.target.value)}
                                         className="w-full bg-white border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                                     >
-                                        {['Waiting', 'Interviewing', 'Decision needed', 'No hire', 'Done', 'No answer'].map(s => (
+                                         {['Planned', 'Waiting', 'Interviewing', 'Decision needed', 'No hire', 'Done', 'No answer'].map(s => (
                                             <option key={s} value={s}>{s}</option>
                                         ))}
                                     </select>

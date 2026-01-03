@@ -29,7 +29,7 @@ export default function JobFilters({ jobs, selectedFilters, onFilterChange, onCl
     const uniqueCompanies = Array.from(new Set(jobs.map(j => j.company))).sort();
 
     // Define logical order for Status if possible, otherwise alphabetical
-    const statusOrder = ['Interviewing', 'Waiting', 'Decision needed', 'No hire', 'No answer'];
+    const statusOrder = ['Planned', 'Interviewing', 'Waiting', 'Decision needed', 'No hire', 'Done', 'No answer'];
 
     // Sort statuses based on the priority list above
     const sortedStatuses = uniqueStatuses.sort((a, b) => {

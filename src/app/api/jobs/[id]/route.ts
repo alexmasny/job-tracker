@@ -51,7 +51,7 @@ export async function POST(request: Request) {
             id: crypto.randomUUID(),
             job_id: newJobId,
             date: finalDate,         // Use our custom date here too
-            action: 'Bewerbung abgeschickt',
+            action: '📨 Bewerbung abgeschickt',
             notes: 'Initial application'
         });
 

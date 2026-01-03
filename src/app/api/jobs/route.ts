@@ -28,7 +28,7 @@ export async function POST(request: Request) {
             id: newJobId,
             company: body.company,
             role: body.role,
-            status: 'Waiting',
+            status: body.status || 'Waiting', //  Используем статус из формы или Waiting
             stage: 'CV',
             link: body.link,
             date_applied: new Date().toLocaleDateString('de-DE'),
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
             id: crypto.randomUUID(),
             job_id: newJobId,
             date: new Date().toLocaleDateString('de-DE'),
-            action: 'Bewerbung abgeschickt',
+            action: '📨 Bewerbung abgeschickt',
             notes: 'Initial application'
         });
 

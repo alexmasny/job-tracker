@@ -1,5 +1,5 @@
 // src/components/AddJobModal.tsx
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 
 interface AddJobModalProps {
     isOpen: boolean;
@@ -7,7 +7,7 @@ interface AddJobModalProps {
     onSuccess: () => void;
 }
 
-export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalProps) {
+export default function AddJobModal({isOpen, onClose, onSuccess}: AddJobModalProps) {
     const [loading, setLoading] = useState(false);
 
     // Initialize with Today's date (YYYY-MM-DD format for HTML input)
@@ -16,7 +16,8 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
         role: '',
         link: '',
         notes: '',
-        date: new Date().toISOString().split('T')[0] // Default to today
+        date: new Date().toISOString().split('T')[0], // Default to today
+        status: 'Waiting'
     });
 
     if (!isOpen) return null;
@@ -28,7 +29,7 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
         try {
             const res = await fetch('/api/jobs', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(formData),
             });
 
@@ -39,7 +40,8 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                     role: '',
                     link: '',
                     notes: '',
-                    date: new Date().toISOString().split('T')[0]
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'Waiting'
                 });
                 onSuccess();
                 onClose();
@@ -86,6 +88,33 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                             onChange={e => setFormData({...formData, company: e.target.value})}
                             placeholder="e.g. Google"
                         />
+                    </div>
+
+                    {/* Status Selector */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Initial Status</label>
+                        <div className="flex gap-4">
+                            <label className="flex items-center cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="status"
+                                    className="mr-2"
+                                    checked={formData.status === 'Waiting'}
+                                    onChange={() => setFormData({...formData, status: 'Waiting'})}
+                                />
+                                <span className="text-sm bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded">Waiting (Applied)</span>
+                            </label>
+                            <label className="flex items-center cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="status"
+                                    className="mr-2"
+                                    checked={formData.status === 'Planned'}
+                                    onChange={() => setFormData({...formData, status: 'Planned'})}
+                                />
+                                <span className="text-sm bg-purple-100 text-purple-800 px-2 py-0.5 rounded">Planned (To do)</span>
+                            </label>
+                        </div>
                     </div>
 
                     <div>
