@@ -9,11 +9,14 @@ interface AddJobModalProps {
 
 export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalProps) {
     const [loading, setLoading] = useState(false);
+
+    // Initialize with Today's date (YYYY-MM-DD format for HTML input)
     const [formData, setFormData] = useState({
         company: '',
         role: '',
         link: '',
-        notes: ''
+        notes: '',
+        date: new Date().toISOString().split('T')[0] // Default to today
     });
 
     if (!isOpen) return null;
@@ -30,7 +33,14 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
             });
 
             if (res.ok) {
-                setFormData({ company: '', role: '', link: '', notes: '' }); // Reset
+                // Reset form (keep date as today for next time)
+                setFormData({
+                    company: '',
+                    role: '',
+                    link: '',
+                    notes: '',
+                    date: new Date().toISOString().split('T')[0]
+                });
                 onSuccess();
                 onClose();
             } else {
@@ -54,6 +64,19 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                 <h2 className="text-xl font-bold mb-4">Add New Application</h2>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
+
+                    {/* NEW DATE FIELD */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Date Applied</label>
+                        <input
+                            type="date"
+                            required
+                            className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none"
+                            value={formData.date}
+                            onChange={e => setFormData({...formData, date: e.target.value})}
+                        />
+                    </div>
+
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
                         <input

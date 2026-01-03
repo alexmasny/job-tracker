@@ -1,77 +1,66 @@
-// src/app/api/jobs/[id]/route.ts
+// src/app/api/jobs/route.ts
 import { NextResponse } from 'next/server';
 import { loadSheets } from '@/lib/googleSheets';
 import { getCachedData, invalidateCache } from '@/lib/store';
 
-// GET: Fetch Single Job
-export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-    const { id } = await params;
-
+export async function GET(request: Request) {
     try {
-        // 1. Get from Cache (Fast!)
-        const { jobs } = await getCachedData();
-        const job = jobs.find(j => j.id === id);
+        const { searchParams } = new URL(request.url);
+        const force = searchParams.get('refresh') === 'true';
 
-        if (!job) {
-            return NextResponse.json({ success: false, error: 'Job not found' }, { status: 404 });
-        }
-
-        return NextResponse.json({ success: true, data: job });
+        const data = await getCachedData(force);
+        return NextResponse.json({ success: true, data: data.jobs });
     } catch (error) {
-        return NextResponse.json({ success: false, error: 'Failed to fetch job' }, { status: 500 });
+        console.error('API Error:', error);
+        return NextResponse.json({ success: false, error: 'Failed to fetch jobs' }, { status: 500 });
     }
 }
 
-// PATCH: Update
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-    const { id } = await params;
-    const body = await request.json();
-    const { jobsSheet, activitiesSheet } = await loadSheets();
-
+export async function POST(request: Request) {
     try {
-        // We must interact with the Sheet directly for writes
-        // We can't use the cache objects for saving
+        const body = await request.json();
+        const { jobsSheet, activitiesSheet } = await loadSheets();
 
-        if (body.type === 'UPDATE_JOB') {
-            await jobsSheet.loadHeaderRow();
-            const jobRows = await jobsSheet.getRows();
-            const jobRow = jobRows.find(r => (r.get('id') || r._rawData[0]) === id);
+        // --- DATE HANDLING START ---
+        let finalDate = new Date().toLocaleDateString('de-DE'); // Default fallback
 
-            if (jobRow) {
-                // --- UPDATED SECTION START ---
-                // Allow updating core details
-                if (body.company !== undefined) jobRow.set('company', body.company);
-                if (body.role !== undefined) jobRow.set('role', body.role);
-                if (body.link !== undefined) jobRow.set('link', body.link);
-
-                // Existing status updates
-                if (body.status) jobRow.set('status', body.status);
-                if (body.stage) jobRow.set('stage', body.stage);
-                if (body.notes) jobRow.set('notes', body.notes);
-                // --- UPDATED SECTION END ---
-
-                await jobRow.save();
+        if (body.date) {
+            // Convert YYYY-MM-DD (Input) -> DD.MM.YYYY (Sheet)
+            const parts = body.date.split('-'); // [2025, 01, 15]
+            if (parts.length === 3) {
+                finalDate = `${parts[2]}.${parts[1]}.${parts[0]}`;
             }
         }
+        // --- DATE HANDLING END ---
 
-        if (body.type === 'ADD_ACTIVITY') {
-            // ... (keep existing logic)
-            await activitiesSheet.addRow({
-                id: crypto.randomUUID(),
-                job_id: id,
-                date: body.date,
-                action: body.action,
-                notes: body.notes || ''
-            });
-        }
+        // 1. Add Job to Sheet
+        const newJobId = crypto.randomUUID();
+        await jobsSheet.addRow({
+            id: newJobId,
+            company: body.company,
+            role: body.role,
+            status: 'Waiting',
+            stage: 'CV',
+            link: body.link,
+            date_applied: finalDate, // Use our custom date
+            notes: body.notes || ''
+        });
 
-        // IMPORTANT: Clear cache
+        // 2. Add Initial Activity
+        await activitiesSheet.addRow({
+            id: crypto.randomUUID(),
+            job_id: newJobId,
+            date: finalDate,         // Use our custom date here too
+            action: 'Bewerbung abgeschickt',
+            notes: 'Initial application'
+        });
+
+        // 3. Clear Cache
         invalidateCache();
 
-        return NextResponse.json({ success: true });
-
+        return NextResponse.json({ success: true, message: 'Job added' });
     } catch (error) {
-        console.error(error);
-        return NextResponse.json({ success: false, error: 'Update failed' }, { status: 500 });
+        console.error('API Error:', error);
+        return NextResponse.json({ success: false, error: 'Failed to add job' }, { status: 500 });
     }
 }
