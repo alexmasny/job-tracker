@@ -172,7 +172,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
     // Smart Quick Action Handler
     const handleQuickClick = (action: string) => {
         // If Rejection or Withdrawal -> Pre-fill form so user can add notes
-        if (action.includes('Ablehnung') || action.includes('Absage')) {
+        if (action.includes('❌') || action.includes('📞')) {
             //  || action.includes("Keine Antwort")
             setActivityForm(prev => ({ ...prev, action: action, notes: '' }));
             // Focus the notes field to encourage pasting the email
