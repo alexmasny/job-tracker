@@ -2,7 +2,6 @@
 'use client';
 import { useEffect, useState, use, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 // --- CONFIGURATION: Quick Actions ---
 const QUICK_ACTIONS = [
@@ -283,7 +282,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                             <div className="relative border-l-2 border-gray-100 ml-3 space-y-8">
                                 {job.activities.slice().reverse().map((act: any) => (
                                     <div key={act.id} className="relative pl-8">
-                                        <div className="absolute -left-[9px] top-1 w-4 h-4 bg-blue-100 border-2 border-blue-500 rounded-full"></div>
+                                        <div className="absolute -left-2.25 top-1 w-4 h-4 bg-blue-100 border-2 border-blue-500 rounded-full"></div>
                                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-baseline mb-1">
                                             <span className="font-semibold text-gray-900">{act.action}</span>
                                             <span className="text-xs text-gray-500">{act.date}</span>

@@ -70,9 +70,7 @@ export default function Home() {
             if (filters.stage.length > 0 && !filters.stage.includes(job.stage)) return false;
 
             // 3. Company Filter
-            if (filters.company.length > 0 && !filters.company.includes(job.company)) return false;
-
-            return true;
+            return !(filters.company.length > 0 && !filters.company.includes(job.company));
         });
     }, [jobs, filters]);
 
@@ -106,7 +104,7 @@ export default function Home() {
                 </button>
             </header>
 
-            <div className="flex-1 max-w-[1600px] w-full mx-auto p-8 flex gap-8 items-start">
+            <div className="flex-1 max-w-400 w-full mx-auto p-8 flex gap-8 items-start">
 
                 {/* Left Sidebar Filters */}
                 <JobFilters
