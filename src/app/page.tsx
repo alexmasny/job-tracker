@@ -1,6 +1,6 @@
 // src/app/page.tsx
 'use client';
-import {useEffect, useState, useMemo} from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import JobFilters from '@/components/JobFilters';
 import AddJobModal from '@/components/AddJobModal';
 import Link from 'next/link';
@@ -24,23 +24,23 @@ export default function Home() {
     // Filter State
     // Default: 'Waiting' is selected, so the user sees active tasks first.
     const [filters, setFilters] = useState<{
-            status: string[];
-            stage: string[];
-            company: string[];
-        }>({
-            status: ['Waiting', 'Interviewing', 'Planned'],
-            stage:
-                [],
-            company:
-                []
-        })
-    ;
+        status: string[];
+        stage: string[];
+        company: string[];
+    }>({
+        status: ['Waiting', 'Interviewing', 'Planned'],
+        stage:
+            [],
+        company:
+            []
+    })
+        ;
 
     // Fetch Jobs
     const fetchJobs = async () => {
         setLoading(true);
         try {
-            const res = await fetch('/api/jobs');
+            const res = await fetch('/api/jobs', { cache: 'no-store' });
             const json = await res.json();
             if (json.success) {
                 setJobs(json.data);
@@ -83,7 +83,7 @@ export default function Home() {
             const updated = current.includes(value)
                 ? current.filter(item => item !== value) // Remove if exists
                 : [...current, value]; // Add if doesn't exist
-            return {...prev, [category]: updated};
+            return { ...prev, [category]: updated };
         });
     };
 
@@ -95,8 +95,8 @@ export default function Home() {
                 <div className="flex items-center gap-4">
                     <h1 className="text-2xl font-bold text-gray-900">JobTracker</h1>
                     <span className="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">
-                {filteredJobs.length} Results
-            </span>
+                        {filteredJobs.length} Results
+                    </span>
                 </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
@@ -113,7 +113,7 @@ export default function Home() {
                     jobs={jobs}
                     selectedFilters={filters}
                     onFilterChange={handleFilterChange}
-                    onClear={() => setFilters({status: [], stage: [], company: []})}
+                    onClear={() => setFilters({ status: [], stage: [], company: [] })}
                 />
 
                 {/* Main Content Table */}
@@ -123,8 +123,8 @@ export default function Home() {
                     ) : filteredJobs.length === 0 ? (
                         <div className="p-12 text-center text-gray-500">
                             No jobs match your filters.
-                            <button onClick={() => setFilters({status: [], stage: [], company: []})}
-                                    className="text-blue-600 hover:underline ml-1">
+                            <button onClick={() => setFilters({ status: [], stage: [], company: [] })}
+                                className="text-blue-600 hover:underline ml-1">
                                 Clear filters
                             </button>
                         </div>
@@ -133,51 +133,51 @@ export default function Home() {
                             <table className="w-full text-left border-collapse">
                                 <thead
                                     className="bg-gray-50 text-gray-600 text-xs uppercase font-semibold tracking-wider">
-                                <tr>
-                                    <th className="px-6 py-4 border-b">Company & Role</th>
-                                    <th className="px-6 py-4 border-b">Status</th>
-                                    <th className="px-6 py-4 border-b">Stage</th>
-                                    <th className="px-6 py-4 border-b">Date Applied</th>
-                                    <th className="px-6 py-4 border-b">Actions</th>
-                                </tr>
+                                    <tr>
+                                        <th className="px-6 py-4 border-b">Company & Role</th>
+                                        <th className="px-6 py-4 border-b">Status</th>
+                                        <th className="px-6 py-4 border-b">Stage</th>
+                                        <th className="px-6 py-4 border-b">Date Applied</th>
+                                        <th className="px-6 py-4 border-b">Actions</th>
+                                    </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
-                                {filteredJobs.map((job) => (
-                                    <tr key={job.id} className="hover:bg-blue-50/30 transition group">
-                                        <td className="px-6 py-4">
-                                            <div className="font-medium text-gray-900">{job.company}</div>
-                                            <div className="text-sm text-gray-500">{job.role}</div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                    {filteredJobs.map((job) => (
+                                        <tr key={job.id} className="hover:bg-blue-50/30 transition group">
+                                            <td className="px-6 py-4">
+                                                <div className="font-medium text-gray-900">{job.company}</div>
+                                                <div className="text-sm text-gray-500">{job.role}</div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
                           ${job.status === 'Interviewing' ? 'bg-green-100 text-green-800' :
-                             job.status === 'Waiting' ? 'bg-yellow-100 text-yellow-800' :
-                                 /*job.status === 'Planned' ? 'bg-purple-100 text-purple-800' :*/
-                                     job.status === 'No hire' ? 'bg-gray-100 text-gray-600' :
-                                         'bg-blue-100 text-blue-800'}`}>
-                          {job.status}
-                        </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-gray-700">{job.stage}</td>
-                                        <td className="px-6 py-4 text-sm text-gray-500">{job.date_applied}</td>
-                                        <td className="px-6 py-4 text-sm">
-                                            <div className="flex gap-3">
-                                                {job.link && (
-                                                    <a href={job.link} target="_blank" rel="noopener noreferrer"
-                                                       className="text-blue-600 hover:text-blue-800 font-medium">
-                                                        Job Link
-                                                    </a>
-                                                )}
-                                                <Link
-                                                    href={`/jobs/${job.id}`}
-                                                    className="text-gray-500 hover:text-gray-800 font-medium hover:underline"
-                                                >
-                                                    Details
-                                                </Link>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
+                                                        job.status === 'Waiting' ? 'bg-yellow-100 text-yellow-800' :
+                                                            /*job.status === 'Planned' ? 'bg-purple-100 text-purple-800' :*/
+                                                            job.status === 'No hire' ? 'bg-gray-100 text-gray-600' :
+                                                                'bg-blue-100 text-blue-800'}`}>
+                                                    {job.status}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 text-sm text-gray-700">{job.stage}</td>
+                                            <td className="px-6 py-4 text-sm text-gray-500">{job.date_applied}</td>
+                                            <td className="px-6 py-4 text-sm">
+                                                <div className="flex gap-3">
+                                                    {job.link && (
+                                                        <a href={job.link} target="_blank" rel="noopener noreferrer"
+                                                            className="text-blue-600 hover:text-blue-800 font-medium">
+                                                            Job Link
+                                                        </a>
+                                                    )}
+                                                    <Link
+                                                        href={`/jobs/${job.id}`}
+                                                        className="text-gray-500 hover:text-gray-800 font-medium hover:underline"
+                                                    >
+                                                        Details
+                                                    </Link>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
                                 </tbody>
                             </table>
                         </div>
@@ -192,7 +192,7 @@ export default function Home() {
                     fetchJobs();
                     // Keep the 'Waiting' filter active even after adding a new job
                     // or you can set it to empty [] if you want to see the new job immediately regardless of status
-                    setFilters(prev => ({...prev, status: ['Waiting']}));
+                    setFilters(prev => ({ ...prev, status: ['Waiting'] }));
                 }}
             />
         </main>

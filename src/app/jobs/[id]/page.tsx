@@ -9,11 +9,11 @@ const QUICK_ACTIONS = [
     "📞 Erstes Vorstellungsgespräch",
     "📞 Zweites Tech-Interview",
     "💻 Tech Challenge",
-    "🤝 Angebot erhalten",
-    "📝 Follow-up Email sent",
+    "🎗️ Erinnerung von meiner Seite",
+    "📝 Follow-up Email gesendet",
     "❌ Ablehnung",
     "❌ Keine Antwort",
-    "❌ Absage meinerseits"
+    "🤝 Angebot erhalten"
 ];
 
 interface Activity {
@@ -269,7 +269,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                         onChange={(e) => updateJobField('stage', e.target.value)}
                                         className="w-full bg-white border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                                     >
-                                        {['CV', '1st interview', '2nd interview', 'Tech Challenge', 'Offer', 'Rejected'].map(s => (
+                                        {['CV', '1st interview', '2nd interview', 'Tech Challenge', 'Last Interview', 'Offer', 'Rejected'].map(s => (
                                             <option key={s} value={s}>{s}</option>
                                         ))}
                                     </select>

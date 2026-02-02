@@ -27,34 +27,36 @@ export interface Job {
 // --- CACHE STATE ---
 let cacheData: { jobs: Job[]; activities: Activity[] } | null = null;
 let lastFetchTime = 0;
-const CACHE_TTL = 5 * 60 * 1000; // 5 Minutes (in milliseconds)
+const CACHE_TTL = 60 * 1000; // 1 Minute (in milliseconds)
 
 // --- HELPERS ---
 
 // Helper to map a raw row to a clean Job object
 function mapJob(row: GoogleSpreadsheetRow): Job {
+    const raw = (row as any)._rawData;
     // Use fallback index access in case headers are wonky
     return {
-        id: row.get('id') || row._rawData[0],
-        company: row.get('company') || row._rawData[1],
-        role: row.get('role') || row._rawData[2],
-        status: row.get('status') || row._rawData[3],
-        stage: row.get('stage') || row._rawData[4],
-        link: row.get('link') || row._rawData[5],
-        date_applied: normalizeDate(row.get('date_applied') || row._rawData[6]), // <--- FIX HERE
-        notes: row.get('notes') || row._rawData[7],
+        id: row.get('id') || raw[0],
+        company: row.get('company') || raw[1],
+        role: row.get('role') || raw[2],
+        status: row.get('status') || raw[3],
+        stage: row.get('stage') || raw[4],
+        link: row.get('link') || raw[5],
+        date_applied: normalizeDate(row.get('date_applied') || raw[6]), // <--- FIX HERE
+        notes: row.get('notes') || raw[7],
         activities: [] // Will be filled later
     };
 }
 
 // Helper to map a raw row to a clean Activity object
 function mapActivity(row: GoogleSpreadsheetRow): Activity {
+    const raw = (row as any)._rawData;
     return {
-        id: row.get('id') || row._rawData[0],
-        job_id: row.get('job_id') || row._rawData[1],
-        date: normalizeDate(row.get('date') || row._rawData[2]),
-        action: row.get('action') || row._rawData[3],
-        notes: row.get('notes') || row._rawData[4],
+        id: row.get('id') || raw[0],
+        job_id: row.get('job_id') || raw[1],
+        date: normalizeDate(row.get('date') || raw[2]),
+        action: row.get('action') || raw[3],
+        notes: row.get('notes') || raw[4],
     };
 }
 
