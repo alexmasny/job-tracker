@@ -31,7 +31,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         if (body.type === 'UPDATE_JOB') {
             await jobsSheet.loadHeaderRow();
             const jobRows = await jobsSheet.getRows();
-            const jobRow = jobRows.find(r => (r.get('id') || r._rawData[0]) === id);
+            const jobRow = jobRows.find(r => (r.get('id') || (r as any)._rawData[0]) === id);
 
             if (jobRow) {
                 if (body.company !== undefined) jobRow.set('company', body.company);
@@ -54,8 +54,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
                     // Find the "Initial" activity for this job
                     // (Usually has action 'Bewerbung abgeschickt' OR is just the first one added)
                     const initialAct = actRows.find(r => {
-                        const jobId = r.get('job_id') || r._rawData[1];
-                        const notes = r.get('notes') || r._rawData[4];
+                        const jobId = r.get('job_id') || (r as any)._rawData[1];
+                        const notes = r.get('notes') || (r as any)._rawData[4];
                         return jobId === id && (notes === 'Initial application' || notes === 'Initial entry');
                     });
 
@@ -82,6 +82,18 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
                 action: body.action,
                 notes: body.notes || ''
             });
+
+            // AUTOMATION: If action contains ❌, set status to 'No hire'
+            if (body.action && body.action.includes('❌')) {
+                await jobsSheet.loadHeaderRow();
+                const allJobs = await jobsSheet.getRows();
+                const jobToUpdate = allJobs.find(j => (j.get('id') || (j as any)._rawData[0]) === id);
+
+                if (jobToUpdate) {
+                    jobToUpdate.set('status', 'No hire');
+                    await jobToUpdate.save();
+                }
+            }
         }
 
         invalidateCache();
