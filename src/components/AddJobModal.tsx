@@ -1,5 +1,5 @@
 // src/components/AddJobModal.tsx
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 
 interface AddJobModalProps {
     isOpen: boolean;
@@ -7,7 +7,7 @@ interface AddJobModalProps {
     onSuccess: () => void;
 }
 
-export default function AddJobModal({isOpen, onClose, onSuccess}: AddJobModalProps) {
+export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalProps) {
     const [loading, setLoading] = useState(false);
 
     // Initialize with Today's date (YYYY-MM-DD format for HTML input)
@@ -29,7 +29,7 @@ export default function AddJobModal({isOpen, onClose, onSuccess}: AddJobModalPro
         try {
             const res = await fetch('/api/jobs', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
             });
 
@@ -57,9 +57,9 @@ export default function AddJobModal({isOpen, onClose, onSuccess}: AddJobModalPro
     };
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 relative">
-                <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-card text-foreground rounded-lg shadow-xl w-full max-w-md p-6 relative border border-border">
+                <button onClick={onClose} className="absolute top-4 right-4 text-muted-foreground hover:text-foreground">
                     ✕
                 </button>
 
@@ -69,30 +69,30 @@ export default function AddJobModal({isOpen, onClose, onSuccess}: AddJobModalPro
 
                     {/* NEW DATE FIELD */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Date Applied</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">Date Applied</label>
                         <input
                             type="date"
                             required
-                            className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none"
+                            className="w-full px-3 py-2 bg-background border border-border rounded text-foreground focus:ring-2 focus:ring-blue-500 outline-none"
                             value={formData.date}
-                            onChange={e => setFormData({...formData, date: e.target.value})}
+                            onChange={e => setFormData({ ...formData, date: e.target.value })}
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">Company Name</label>
                         <input
                             required
-                            className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none"
+                            className="w-full px-3 py-2 bg-background border border-border rounded text-foreground focus:ring-2 focus:ring-blue-500 outline-none"
                             value={formData.company}
-                            onChange={e => setFormData({...formData, company: e.target.value})}
+                            onChange={e => setFormData({ ...formData, company: e.target.value })}
                             placeholder="e.g. Google"
                         />
                     </div>
 
                     {/* Status Selector */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Initial Status</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">Initial Status</label>
                         <div className="flex gap-4">
                             <label className="flex items-center cursor-pointer">
                                 <input
@@ -100,9 +100,9 @@ export default function AddJobModal({isOpen, onClose, onSuccess}: AddJobModalPro
                                     name="status"
                                     className="mr-2"
                                     checked={formData.status === 'Waiting'}
-                                    onChange={() => setFormData({...formData, status: 'Waiting'})}
+                                    onChange={() => setFormData({ ...formData, status: 'Waiting' })}
                                 />
-                                <span className="text-sm bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded">Waiting (Applied)</span>
+                                <span className="text-sm bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 px-2 py-0.5 rounded">Waiting (Applied)</span>
                             </label>
                             <label className="flex items-center cursor-pointer">
                                 <input
@@ -110,42 +110,42 @@ export default function AddJobModal({isOpen, onClose, onSuccess}: AddJobModalPro
                                     name="status"
                                     className="mr-2"
                                     checked={formData.status === 'Planned'}
-                                    onChange={() => setFormData({...formData, status: 'Planned'})}
+                                    onChange={() => setFormData({ ...formData, status: 'Planned' })}
                                 />
-                                <span className="text-sm bg-purple-100 text-purple-800 px-2 py-0.5 rounded">Planned (To do)</span>
+                                <span className="text-sm bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300 px-2 py-0.5 rounded">Planned (To do)</span>
                             </label>
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Role / Position</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">Role / Position</label>
                         <input
                             required
-                            className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none"
+                            className="w-full px-3 py-2 bg-background border border-border rounded text-foreground focus:ring-2 focus:ring-blue-500 outline-none"
                             value={formData.role}
-                            onChange={e => setFormData({...formData, role: e.target.value})}
+                            onChange={e => setFormData({ ...formData, role: e.target.value })}
                             placeholder="e.g. Frontend Engineer"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Link to Job Ad</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">Link to Job Ad</label>
                         <input
                             type="url"
-                            className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none"
+                            className="w-full px-3 py-2 bg-background border border-border rounded text-foreground focus:ring-2 focus:ring-blue-500 outline-none"
                             value={formData.link}
-                            onChange={e => setFormData({...formData, link: e.target.value})}
+                            onChange={e => setFormData({ ...formData, link: e.target.value })}
                             placeholder="https://..."
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">Notes</label>
                         <textarea
-                            className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none"
+                            className="w-full px-3 py-2 bg-background border border-border rounded text-foreground focus:ring-2 focus:ring-blue-500 outline-none"
                             rows={3}
                             value={formData.notes}
-                            onChange={e => setFormData({...formData, notes: e.target.value})}
+                            onChange={e => setFormData({ ...formData, notes: e.target.value })}
                             placeholder="Referral, salary range, tech stack..."
                         />
                     </div>
@@ -154,7 +154,7 @@ export default function AddJobModal({isOpen, onClose, onSuccess}: AddJobModalPro
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded"
+                            className="px-4 py-2 text-muted-foreground hover:bg-muted rounded"
                         >
                             Cancel
                         </button>

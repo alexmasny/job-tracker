@@ -42,9 +42,9 @@ export default function JobFilters({ jobs, selectedFilters, onFilterChange, onCl
     });
 
     return (
-        <div className="w-64 flex-shrink-0 pr-6 border-r border-gray-200">
+        <div className="w-64 flex-shrink-0 pr-6 border-r border-border">
             <div className="flex justify-between items-center mb-4">
-                <h2 className="font-bold text-gray-700">Filters</h2>
+                <h2 className="font-bold text-foreground">Filters</h2>
                 {(selectedFilters.status.length > 0 || selectedFilters.stage.length > 0 || selectedFilters.company.length > 0) && (
                     <button onClick={onClear} className="text-xs text-blue-600 hover:underline">
                         Clear all
@@ -54,19 +54,19 @@ export default function JobFilters({ jobs, selectedFilters, onFilterChange, onCl
 
             {/* Status Filter */}
             <div className="mb-6">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Status</h3>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Status</h3>
                 <div className="space-y-2">
                     {sortedStatuses.map(status => (
                         <label key={status} className="flex items-center space-x-2 cursor-pointer group">
                             <input
                                 type="checkbox"
-                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="rounded border-border bg-card text-blue-600 focus:ring-blue-500"
                                 checked={selectedFilters.status.includes(status)}
                                 onChange={() => onFilterChange('status', status)}
                             />
-                            <span className={`text-sm ${selectedFilters.status.includes(status) ? 'font-medium text-blue-700' : 'text-gray-600 group-hover:text-gray-900'}`}>
-                {status}
-              </span>
+                            <span className={`text-sm ${selectedFilters.status.includes(status) ? 'font-medium text-blue-700 dark:text-blue-400' : 'text-muted-foreground group-hover:text-foreground'}`}>
+                                {status}
+                            </span>
                         </label>
                     ))}
                 </div>
@@ -74,7 +74,7 @@ export default function JobFilters({ jobs, selectedFilters, onFilterChange, onCl
 
             {/* Stage Filter */}
             <div className="mb-6">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Where it stopped?</h3>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Where it stopped?</h3>
                 <div className="flex flex-wrap gap-2">
                     {uniqueStages.map(stage => (
                         <button
@@ -82,8 +82,8 @@ export default function JobFilters({ jobs, selectedFilters, onFilterChange, onCl
                             onClick={() => onFilterChange('stage', stage)}
                             className={`px-2 py-1 text-xs rounded-full border transition-colors
                 ${selectedFilters.stage.includes(stage)
-                                ? 'bg-blue-100 border-blue-200 text-blue-800 font-medium'
-                                : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'}`}
+                                    ? 'bg-blue-100 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 font-medium'
+                                    : 'bg-card border-border text-muted-foreground hover:border-gray-300 dark:hover:border-gray-600'}`}
                         >
                             {stage}
                         </button>
@@ -93,17 +93,17 @@ export default function JobFilters({ jobs, selectedFilters, onFilterChange, onCl
 
             {/* Company Filter (Optional: Collapsible in future) */}
             <div className="mb-6">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Company</h3>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Company</h3>
                 <div className="max-h-48 overflow-y-auto space-y-1 custom-scrollbar">
                     {uniqueCompanies.map(company => (
                         <label key={company} className="flex items-center space-x-2 cursor-pointer">
                             <input
                                 type="checkbox"
-                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="rounded border-border bg-card text-blue-600 focus:ring-blue-500"
                                 checked={selectedFilters.company.includes(company)}
                                 onChange={() => onFilterChange('company', company)}
                             />
-                            <span className="text-sm text-gray-600 truncate" title={company}>{company}</span>
+                            <span className="text-sm text-muted-foreground truncate" title={company}>{company}</span>
                         </label>
                     ))}
                 </div>

@@ -86,13 +86,13 @@ export default function Home() {
     };
 
     return (
-        <main className="min-h-screen bg-gray-50 flex flex-col">
+        <main className="min-h-screen bg-background text-foreground flex flex-col">
             {/* Navbar */}
             <header
-                className="bg-white border-b border-gray-200 px-8 py-4 flex justify-between items-center sticky top-0 z-10">
+                className="bg-card border-b border-border px-8 py-4 flex justify-between items-center sticky top-0 z-10">
                 <div className="flex items-center gap-4">
-                    <h1 className="text-2xl font-bold text-gray-900">JobTracker</h1>
-                    <span className="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                    <h1 className="text-2xl font-bold text-foreground">JobTracker</h1>
+                    <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-semibold px-2.5 py-0.5 rounded">
                         {filteredJobs.length} Results
                     </span>
                 </div>
@@ -115,7 +115,7 @@ export default function Home() {
                 />
 
                 {/* Main Content Table */}
-                <div className="flex-1 bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                <div className="flex-1 bg-card shadow-sm rounded-lg border border-border overflow-hidden">
                     {loading ? (
                         <div className="p-12 text-center text-gray-500">Loading your applications...</div>
                     ) : filteredJobs.length === 0 ? (
@@ -130,34 +130,34 @@ export default function Home() {
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead
-                                    className="bg-gray-50 text-gray-600 text-xs uppercase font-semibold tracking-wider">
+                                    className="bg-muted text-muted-foreground text-xs uppercase font-semibold tracking-wider">
                                     <tr>
-                                        <th className="px-6 py-4 border-b">Company & Role</th>
-                                        <th className="px-6 py-4 border-b">Status</th>
-                                        <th className="px-6 py-4 border-b">Stage</th>
-                                        <th className="px-6 py-4 border-b">Date Applied</th>
-                                        <th className="px-6 py-4 border-b">Actions</th>
+                                        <th className="px-6 py-4 border-b border-border">Company & Role</th>
+                                        <th className="px-6 py-4 border-b border-border">Status</th>
+                                        <th className="px-6 py-4 border-b border-border">Stage</th>
+                                        <th className="px-6 py-4 border-b border-border">Date Applied</th>
+                                        <th className="px-6 py-4 border-b border-border">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
                                     {filteredJobs.map((job) => (
-                                        <tr key={job.id} className="hover:bg-blue-50/30 transition group">
+                                        <tr key={job.id} className="hover:bg-blue-50/30 dark:hover:bg-blue-900/10 transition group">
                                             <td className="px-6 py-4">
-                                                <div className="font-medium text-gray-900">{job.company}</div>
-                                                <div className="text-sm text-gray-500">{job.role}</div>
+                                                <div className="font-medium text-foreground">{job.company}</div>
+                                                <div className="text-sm text-muted-foreground">{job.role}</div>
                                             </td>
                                             <td className="px-6 py-4">
                                                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                          ${job.status === 'Interviewing' ? 'bg-green-100 text-green-800' :
-                                                        job.status === 'Waiting' ? 'bg-yellow-100 text-yellow-800' :
+                          ${job.status === 'Interviewing' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
+                                                        job.status === 'Waiting' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300' :
                                                             /*job.status === 'Planned' ? 'bg-purple-100 text-purple-800' :*/
-                                                            job.status === 'No hire' ? 'bg-gray-100 text-gray-600' :
-                                                                'bg-blue-100 text-blue-800'}`}>
+                                                            job.status === 'No hire' ? 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400' :
+                                                                'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'}`}>
                                                     {job.status}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-gray-700">{job.stage}</td>
-                                            <td className="px-6 py-4 text-sm text-gray-500">{job.date_applied}</td>
+                                            <td className="px-6 py-4 text-sm text-foreground">{job.stage}</td>
+                                            <td className="px-6 py-4 text-sm text-muted-foreground">{job.date_applied}</td>
                                             <td className="px-6 py-4 text-sm">
                                                 <div className="flex gap-3">
                                                     {job.link && (
@@ -168,7 +168,7 @@ export default function Home() {
                                                     )}
                                                     <Link
                                                         href={`/jobs/${job.id}`}
-                                                        className="text-gray-500 hover:text-gray-800 font-medium hover:underline"
+                                                        className="text-muted-foreground hover:text-foreground font-medium hover:underline"
                                                     >
                                                         Details
                                                     </Link>
