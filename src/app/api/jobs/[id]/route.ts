@@ -83,7 +83,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
                 notes: body.notes || ''
             });
 
-            // AUTOMATION: If action contains ❌, set status to 'No hire'
+            // AUTOMATION
+            // If action contains ❌, set status to 'No hire'
             if (body.action && body.action.includes('❌')) {
                 await jobsSheet.loadHeaderRow();
                 const allJobs = await jobsSheet.getRows();
@@ -91,6 +92,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
                 if (jobToUpdate) {
                     jobToUpdate.set('status', 'No hire');
+                    await jobToUpdate.save();
+                }
+            } else if (body.action && body.action.includes('2.')) {
+                await jobsSheet.loadHeaderRow();
+                const allJobs = await jobsSheet.getRows();
+                const jobToUpdate = allJobs.find(j => (j.get('id') || (j as any)._rawData[0]) === id);
+
+                if (jobToUpdate) {
+                    jobToUpdate.set('stage', '2nd interview');
                     await jobToUpdate.save();
                 }
             }

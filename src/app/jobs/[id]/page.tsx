@@ -5,8 +5,8 @@ import Link from 'next/link';
 
 // --- CONFIGURATION: Quick Actions ---
 const QUICK_ACTIONS = [
-    "📞 Erstes Vorstellungsgespräch",
-    "📞 Zweites Tech-Interview",
+    "📞 1. Vorstellungsgespräch",
+    "📞 2. Tech-Interview",
     "💻 Tech Challenge",
     "🎗️ Erinnerung von meiner Seite",
     "📝 Follow-up Email gesendet",
