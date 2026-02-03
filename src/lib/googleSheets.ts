@@ -23,7 +23,8 @@ export const JOB_HEADERS = [
     'stage',       // "Where it stopped" e.g., CV, 1st Interview
     'link',
     'date_applied',
-    'notes'
+    'notes',
+    'description'
 ];
 
 export const ACTIVITY_HEADERS = [

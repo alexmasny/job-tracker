@@ -2,6 +2,7 @@
 'use client';
 import { useEffect, useState, use, useRef } from 'react';
 import Link from 'next/link';
+import ReactMarkdown from 'react-markdown';
 
 // --- CONFIGURATION: Workflow Map ---
 // Hier definieren wir die Aktionen und deren Auswirkung auf Status und Phase
@@ -64,6 +65,7 @@ interface JobDetail {
     link: string;
     date_applied: string;
     notes: string;
+    description: string;
     activities: Activity[]; // We strictly expect an array
 }
 
@@ -84,7 +86,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
 
     // Edit Mode State - ADDED date_applied
     const [isEditing, setIsEditing] = useState(false);
-    const [editForm, setEditForm] = useState({ company: '', role: '', link: '', date_applied: '' });
+    const [editForm, setEditForm] = useState({ company: '', role: '', link: '', date_applied: '', description: '' });
 
     // Activity Form State
     const [activityForm, setActivityForm] = useState({
@@ -115,7 +117,8 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                     company: json.data.company,
                     role: json.data.role,
                     link: json.data.link,
-                    date_applied: toInputDate(json.data.date_applied)
+                    date_applied: toInputDate(json.data.date_applied),
+                    description: json.data.description || ''
                 });
             }
         } catch (e) {
@@ -152,7 +155,8 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                 company: editForm.company,
                 role: editForm.role,
                 link: editForm.link,
-                date_applied: editForm.date_applied // Send YYYY-MM-DD, backend handles conversion
+                date_applied: editForm.date_applied, // Send YYYY-MM-DD, backend handles conversion
+                description: editForm.description
             }),
         });
 
@@ -302,6 +306,12 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                         <input className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded p-2"
                                             value={editForm.link} onChange={e => setEditForm({ ...editForm, link: e.target.value })} />
                                     </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-gray-500 uppercase">Description</label>
+                                        <textarea className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded p-2 font-mono text-xs"
+                                            rows={6}
+                                            value={editForm.description} onChange={e => setEditForm({ ...editForm, description: e.target.value })} />
+                                    </div>
                                     <div className="flex gap-2 pt-2">
                                         <button onClick={saveJobDetails} disabled={isSubmitting} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm">Save</button>
                                         <button onClick={() => setIsEditing(false)} className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 text-sm">Cancel</button>
@@ -336,6 +346,16 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                 </div>
                             </div>
                         </div>
+
+                        {/* Description Card */}
+                        {job.description && (
+                            <div className="bg-white dark:bg-card dark:text-foreground rounded-xl shadow-sm border border-gray-200 dark:border-border p-6 mb-6">
+                                <h3 className="text-lg font-bold text-gray-800 dark:text-foreground mb-4">Job Description</h3>
+                                <div className="prose dark:prose-invert max-w-none text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                                    <ReactMarkdown>{job.description}</ReactMarkdown>
+                                </div>
+                            </div>
+                        )}
 
                         {/* Activity Log */}
                         <div className="bg-white dark:bg-card dark:text-foreground rounded-xl shadow-sm border border-gray-200 dark:border-border p-6">

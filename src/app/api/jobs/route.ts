@@ -58,7 +58,8 @@ export async function POST(request: Request) {
             stage: 'CV',
             link: body.link,
             date_applied: finalDate,
-            notes: body.notes || ''
+            notes: body.notes || '',
+            description: body.description || ''
         });
 
         // 2. Add Initial Activity

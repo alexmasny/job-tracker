@@ -68,6 +68,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
                 if (body.status) jobRow.set('status', body.status);
                 if (body.stage) jobRow.set('stage', body.stage);
                 if (body.notes) jobRow.set('notes', body.notes);
+                if (body.description !== undefined) jobRow.set('description', body.description);
 
                 await jobRow.save();
             }

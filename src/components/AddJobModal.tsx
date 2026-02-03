@@ -17,7 +17,8 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
         link: '',
         notes: '',
         date: new Date().toISOString().split('T')[0], // Default to today
-        status: 'Waiting'
+        status: 'Waiting',
+        description: ''
     });
 
     if (!isOpen) return null;
@@ -41,7 +42,8 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                     link: '',
                     notes: '',
                     date: new Date().toISOString().split('T')[0],
-                    status: 'Waiting'
+                    status: 'Waiting',
+                    description: ''
                 });
                 onSuccess();
                 onClose();
@@ -136,6 +138,19 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                             value={formData.link}
                             onChange={e => setFormData({ ...formData, link: e.target.value })}
                             placeholder="https://..."
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">
+                            Job Description <span className="text-xs text-muted-foreground">(Markdown supported)</span>
+                        </label>
+                        <textarea
+                            className="w-full px-3 py-2 bg-background border border-border rounded text-foreground focus:ring-2 focus:ring-blue-500 outline-none font-mono text-xs"
+                            rows={5}
+                            value={formData.description}
+                            onChange={e => setFormData({ ...formData, description: e.target.value })}
+                            placeholder="## Responsibilities..."
                         />
                     </div>
 

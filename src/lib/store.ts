@@ -21,6 +21,7 @@ export interface Job {
     link: string;
     date_applied: string;
     notes: string;
+    description: string;
     activities: Activity[];
 }
 
@@ -42,8 +43,9 @@ function mapJob(row: GoogleSpreadsheetRow): Job {
         status: row.get('status') || raw[3],
         stage: row.get('stage') || raw[4],
         link: row.get('link') || raw[5],
-        date_applied: normalizeDate(row.get('date_applied') || raw[6]), // <--- FIX HERE
+        date_applied: normalizeDate(row.get('date_applied') || raw[6]),
         notes: row.get('notes') || raw[7],
+        description: row.get('description') || raw[8] || '',
         activities: [] // Will be filled later
     };
 }
