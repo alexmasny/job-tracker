@@ -74,7 +74,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         }
 
         if (body.type === 'ADD_ACTIVITY') {
-            // ... (Keep existing logic)
+
+            // 1. Log the activity
             await activitiesSheet.addRow({
                 id: crypto.randomUUID(),
                 job_id: id,
@@ -83,25 +84,24 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
                 notes: body.notes || ''
             });
 
-            // AUTOMATION
-            // If action contains ❌, set status to 'No hire'
-            if (body.action && body.action.includes('❌')) {
+            // 2. SYNC: Update status/stage if requested by frontend
+            if (body.updateStatus || body.updateStage) {
                 await jobsSheet.loadHeaderRow();
-                const allJobs = await jobsSheet.getRows();
-                const jobToUpdate = allJobs.find(j => (j.get('id') || (j as any)._rawData[0]) === id);
+                const jobRows = await jobsSheet.getRows();
+                const jobRow = jobRows.find(r => (r.get('id') || (r as any)._rawData[0]) === id);
 
-                if (jobToUpdate) {
-                    jobToUpdate.set('status', 'No hire');
-                    await jobToUpdate.save();
-                }
-            } else if (body.action && body.action.includes('2.')) {
-                await jobsSheet.loadHeaderRow();
-                const allJobs = await jobsSheet.getRows();
-                const jobToUpdate = allJobs.find(j => (j.get('id') || (j as any)._rawData[0]) === id);
+                if (jobRow) {
+                    let changed = false;
+                    if (body.updateStatus) {
+                        jobRow.set('status', body.updateStatus);
+                        changed = true;
+                    }
+                    if (body.updateStage) {
+                        jobRow.set('stage', body.updateStage);
+                        changed = true;
+                    }
 
-                if (jobToUpdate) {
-                    jobToUpdate.set('stage', '2nd interview');
-                    await jobToUpdate.save();
+                    if (changed) await jobRow.save();
                 }
             }
         }
