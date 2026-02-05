@@ -1,0 +1,10 @@
+- Using best practices, SOLID and LIFT principles, immutability/pure‑function approaches, and evaluate whether changes are minimal and optimal for the goal
+- Prohibited commands: any rm -rf /; do not touch files outside the repository.
+- Avoid using global variables and mutable state, favoring functional programming paradigms.
+- Use type annotations and static type checking to catch errors early and improve code clarity.
+- Write modular and reusable code, following the Single Responsibility Principle (SRP) and the Open/Closed Principle (OCP).
+- Use dependency injection to decouple components and promote loose coupling.
+- Implement unit tests to ensure code correctness and maintainability.
+- Follow the YAGNI (You Aren't Gonna Need It) principle, adding features only when they are required.
+- Use design patterns like Factory, Singleton, and Observer to solve common problems and improve code organization.
+- Use code review and pair programming to catch bugs and improve code quality.
