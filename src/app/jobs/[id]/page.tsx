@@ -3,84 +3,24 @@
 import { useEffect, useState, use, useRef } from 'react';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
+import { JOB_STAGES, JOB_STATUSES, JOB_WORKFLOW } from '@/lib/jobConstants';
+import type { JobStage, JobStatus, JobWorkflowItem } from '@/lib/jobConstants';
+import type { Activity, Job } from '@/lib/types';
+import { toGermanDateFromIso, toInputDate } from '@/lib/dateUtils';
 
-// --- CONFIGURATION: Workflow Map ---
-// Hier definieren wir die Aktionen und deren Auswirkung auf Status und Phase
-const JOB_WORKFLOW = [
-    {
-        label: "📞 1. Kennenlerngespräch",
-        status: "Interviewing",
-        stage: "1st interview"
-    },
-    {
-        label: "💻 Tech-Interview / Challenge",
-        status: "Interviewing",
-        stage: "Tech Challenge"
-    },
-    {
-        label: "📞 2. Vertiefungsgespräch",
-        status: "Interviewing",
-        stage: "2nd interview"
-    },
-    {
-        label: "🏁 Finales Interview",
-        status: "Interviewing",
-        stage: "Last Interview"
-    },
-    {
-        label: "🤝 Angebot erhalten",
-        status: "Decision needed",
-        stage: "Offer"
-    },
-    {
-        label: "📝 Follow-up Email gesendet",
-        status: null, // null means "do not change status"
-        stage: null
-    },
-    {
-        label: "❌ Absage (Ablehnung)",
-        status: "No hire",
-        stage: "Rejected"
-    },
-    {
-        label: "❌ Ghosting / Keine Antwort",
-        status: "No answer",
-        stage: "Rejected"
-    }
-];
-
-interface Activity {
-    id: string;
+type AddActivityPayload = {
+    type: 'ADD_ACTIVITY';
     date: string;
     action: string;
     notes: string;
-}
-
-interface JobDetail {
-    id: string;
-    company: string;
-    role: string;
-    status: string;
-    stage: string;
-    link: string;
-    date_applied: string;
-    notes: string;
-    description: string;
-    activities: Activity[]; // We strictly expect an array
-}
-
-// Helper: Convert "15.01.2025" -> "2025-01-15" for HTML Input
-const toInputDate = (deDate: string) => {
-    if (!deDate) return '';
-    const parts = deDate.split('.');
-    if (parts.length === 3) return `${parts[2]}-${parts[1]}-${parts[0]}`;
-    return '';
+    updateStatus?: JobStatus | null;
+    updateStage?: JobStage | null;
 };
 
 export default function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
 
-    const [job, setJob] = useState<any>(null);
+    const [job, setJob] = useState<Job | null>(null);
     const [loading, setLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -105,7 +45,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
 
             if (json.success) {
                 // CLEAN FIX: Sanitize data here. Ensure activities is ALWAYS an array.
-                const safeJob = {
+                const safeJob: Job = {
                     ...json.data,
                     activities: Array.isArray(json.data.activities) ? json.data.activities : []
                 };
@@ -138,11 +78,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
         setIsSubmitting(true);
 
         // Convert Input "YYYY-MM-DD" back to "DD.MM.YYYY" for display/API
-        let displayDate = job.date_applied;
-        if (editForm.date_applied) {
-            const [y, m, d] = editForm.date_applied.split('-');
-            displayDate = `${d}.${m}.${y}`;
-        }
+        const displayDate = toGermanDateFromIso(editForm.date_applied) || job.date_applied;
 
         // Optimistic Update
         setJob({ ...job, ...editForm, date_applied: displayDate });
@@ -168,7 +104,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
     };
 
     // Update Status/Stage
-    const updateJobField = async (field: 'status' | 'stage', value: string) => {
+    const updateJobField = async (field: 'status' | 'stage', value: JobStatus | JobStage) => {
         if (!job) return;
         setJob({ ...job, [field]: value });
         await fetch(`/api/jobs/${id}`, {
@@ -190,7 +126,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
         const actionText = quickActionLabel || activityForm.action;
 
         // payload creation
-        const payload: any = {
+        const payload: AddActivityPayload = {
             type: 'ADD_ACTIVITY',
             date: formattedDate,
             action: actionText,
@@ -220,7 +156,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
     };
 
     // Smart Quick Action Handler
-    const handleQuickClick = (workflowItem: typeof JOB_WORKFLOW[0]) => {
+    const handleQuickClick = (workflowItem: JobWorkflowItem) => {
         // If Rejection ("Absage") or "No Answer" -> Pre-fill form so user can add notes optionally
         // We check 'No hire' status or 'Rejected' stage to identify these cases roughly, or just rely on manual check
         // For now, let's say if it maps to "No hire" or "No answer" status, we pause for notes.
@@ -324,10 +260,10 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Status</label>
                                     <select
                                         value={job.status}
-                                        onChange={(e) => updateJobField('status', e.target.value)}
+                                        onChange={(e) => updateJobField('status', e.target.value as JobStatus)}
                                         className="w-full bg-white dark:bg-card border border-gray-300 dark:border-border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                                     >
-                                        {['Planned', 'Waiting', 'Interviewing', 'Decision needed', 'No hire', 'Done', 'No answer'].map(s => (
+                                        {JOB_STATUSES.map(s => (
                                             <option key={s} value={s}>{s}</option>
                                         ))}
                                     </select>
@@ -336,10 +272,10 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Stage</label>
                                     <select
                                         value={job.stage}
-                                        onChange={(e) => updateJobField('stage', e.target.value)}
+                                        onChange={(e) => updateJobField('stage', e.target.value as JobStage)}
                                         className="w-full bg-white dark:bg-card border border-gray-300 dark:border-border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                                     >
-                                        {['CV', '1st interview', '2nd interview', 'Tech Challenge', 'Last Interview', 'Offer', 'Rejected'].map(s => (
+                                        {JOB_STAGES.map(s => (
                                             <option key={s} value={s}>{s}</option>
                                         ))}
                                     </select>
@@ -361,7 +297,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                         <div className="bg-white dark:bg-card dark:text-foreground rounded-xl shadow-sm border border-gray-200 dark:border-border p-6">
                             <h3 className="text-lg font-bold text-gray-800 dark:text-foreground mb-6">Activity Log</h3>
                             <div className="relative border-l-2 border-gray-100 dark:border-border ml-3 space-y-8">
-                                {job.activities.slice().reverse().map((act: any) => (
+                                {job.activities.slice().reverse().map((act: Activity) => (
                                     <div key={act.id} className="relative pl-8">
                                         <div className="absolute -left-2.25 top-1 w-4 h-4 bg-blue-100 dark:bg-blue-900 border-2 border-blue-500 rounded-full"></div>
                                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-baseline mb-1">

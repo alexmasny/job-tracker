@@ -4,17 +4,9 @@ import { useEffect, useState, useMemo } from 'react';
 import JobFilters from '@/components/JobFilters';
 import AddJobModal from '@/components/AddJobModal';
 import Link from 'next/link';
-
-interface Job {
-    id: string;
-    company: string;
-    role: string;
-    status: string;
-    stage: string;
-    link: string;
-    date_applied: string;
-    notes: string;
-}
+import { DEFAULT_ACTIVE_STATUSES } from '@/lib/jobConstants';
+import type { JobStatus, JobStage } from '@/lib/jobConstants';
+import type { Job } from '@/lib/types';
 
 export default function Home() {
     const [jobs, setJobs] = useState<Job[]>([]);
@@ -24,17 +16,14 @@ export default function Home() {
     // Filter State
     // Default: 'Waiting' is selected, so the user sees active tasks first.
     const [filters, setFilters] = useState<{
-        status: string[];
-        stage: string[];
+        status: JobStatus[];
+        stage: JobStage[];
         company: string[];
     }>({
-        status: ['Waiting', 'Interviewing', 'Planned'],
-        stage:
-            [],
-        company:
-            []
-    })
-        ;
+        status: [...DEFAULT_ACTIVE_STATUSES],
+        stage: [],
+        company: []
+    });
 
     // Fetch Jobs
     const fetchJobs = async () => {

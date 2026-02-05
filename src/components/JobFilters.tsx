@@ -1,19 +1,14 @@
 // src/components/JobFilters.tsx
 import React from 'react';
-
-interface Job {
-    id: string;
-    company: string;
-    role: string;
-    status: string;
-    stage: string;
-}
+import { JOB_STATUSES } from '@/lib/jobConstants';
+import type { JobStage, JobStatus } from '@/lib/jobConstants';
+import type { Job } from '@/lib/types';
 
 interface FilterProps {
     jobs: Job[];
     selectedFilters: {
-        status: string[];
-        stage: string[];
+        status: JobStatus[];
+        stage: JobStage[];
         company: string[];
     };
     onFilterChange: (category: 'status' | 'stage' | 'company', value: string) => void;
@@ -29,12 +24,12 @@ export default function JobFilters({ jobs, selectedFilters, onFilterChange, onCl
     const uniqueCompanies = Array.from(new Set(jobs.map(j => j.company))).sort();
 
     // Define logical order for Status if possible, otherwise alphabetical
-    const statusOrder = ['Planned', 'Interviewing', 'Waiting', 'Decision needed', 'No hire', 'Done', 'No answer'];
+    const statusOrder = JOB_STATUSES;
 
     // Sort statuses based on the priority list above
     const sortedStatuses = uniqueStatuses.sort((a, b) => {
-        const idxA = statusOrder.indexOf(a);
-        const idxB = statusOrder.indexOf(b);
+        const idxA = statusOrder.indexOf(a as JobStatus);
+        const idxB = statusOrder.indexOf(b as JobStatus);
         if (idxA === -1 && idxB === -1) return a.localeCompare(b);
         if (idxA === -1) return 1;
         if (idxB === -1) return -1;

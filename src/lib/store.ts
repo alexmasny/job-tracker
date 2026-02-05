@@ -2,28 +2,8 @@
 import { loadSheets } from '@/lib/googleSheets';
 import { GoogleSpreadsheetRow } from 'google-spreadsheet';
 import { normalizeDate } from '@/lib/dateUtils';
-
-// --- TYPES ---
-export interface Activity {
-    id: string;
-    job_id: string;
-    date: string;
-    action: string;
-    notes: string;
-}
-
-export interface Job {
-    id: string;
-    company: string;
-    role: string;
-    status: string;
-    stage: string;
-    link: string;
-    date_applied: string;
-    notes: string;
-    description: string;
-    activities: Activity[];
-}
+import { linkActivities } from '@/lib/storeUtils';
+import type { Activity, Job } from '@/lib/types';
 
 // --- CACHE STATE ---
 let cacheData: { jobs: Job[]; activities: Activity[] } | null = null;
@@ -64,7 +44,7 @@ function mapActivity(row: GoogleSpreadsheetRow): Activity {
 
 // --- MAIN FUNCTIONS ---
 
-export async function getCachedData(forceRefresh = false) {
+export async function getCachedData(forceRefresh = false): Promise<{ jobs: Job[]; activities: Activity[] }> {
     const now = Date.now();
 
     // Return cache if valid
@@ -87,19 +67,10 @@ export async function getCachedData(forceRefresh = false) {
 
     const activities = activityRows.map(mapActivity);
     const jobs = jobRows.map(mapJob);
-
-    // Link activities to jobs
-    jobs.forEach(job => {
-        job.activities = activities
-            .filter(a => a.job_id === job.id)
-            .sort((a, b) => {
-                // Optional: Sort by date if you want (requires parsing dates)
-                return 0;
-            });
-    });
+    const jobsWithActivities = linkActivities(jobs, activities);
 
     // Update Cache
-    cacheData = { jobs, activities };
+    cacheData = { jobs: jobsWithActivities, activities };
     lastFetchTime = now;
 
     return cacheData;
