@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import { loadSheets } from '@/lib/googleSheets';
 import { getCachedData, invalidateCache } from '@/lib/store';
+import { toGermanDateFromIso } from '@/lib/dateUtils';
 
 type UpdateJobPayload = {
     type: 'UPDATE_JOB';
@@ -64,8 +65,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
                 // --- DATE SYNC LOGIC ---
                 if (body.date_applied) {
                     // 1. Convert YYYY-MM-DD -> DD.MM.YYYY
-                    const parts = body.date_applied.split('-');
-                    const germanDate = (parts.length === 3) ? `${parts[2]}.${parts[1]}.${parts[0]}` : body.date_applied;
+                    const germanDate = toGermanDateFromIso(body.date_applied) || body.date_applied;
 
                     // 2. Update Job Sheet
                     jobRow.set('date_applied', germanDate);

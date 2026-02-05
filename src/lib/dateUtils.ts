@@ -31,3 +31,21 @@ export function normalizeDate(dateStr: string | undefined | null): string {
     // If all else fails, return original
     return clean;
 }
+
+export function toGermanDateFromIso(isoDate: string | undefined | null): string {
+    if (!isoDate) return '';
+    const parts = isoDate.split('-');
+    if (parts.length === 3) {
+        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+    return normalizeDate(isoDate);
+}
+
+export function toInputDate(deDate: string | undefined | null): string {
+    if (!deDate) return '';
+    const parts = deDate.split('.');
+    if (parts.length === 3) {
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+    return '';
+}
