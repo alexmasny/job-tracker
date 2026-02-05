@@ -2,6 +2,18 @@
 import { NextResponse } from 'next/server';
 import { loadSheets } from '@/lib/googleSheets';
 import { getCachedData, invalidateCache } from '@/lib/store';
+import { toGermanDateFromIso } from '@/lib/dateUtils';
+
+type AddJobPayload = {
+    company: string;
+    role: string;
+    status?: string;
+    stage?: string;
+    link?: string;
+    date?: string;
+    notes?: string;
+    description?: string;
+};
 
 // Force this route to be dynamic (no static optimization)
 export const dynamic = 'force-dynamic';
@@ -32,20 +44,12 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
     try {
-        const body = await request.json();
+        const body = (await request.json()) as AddJobPayload;
         const { jobsSheet, activitiesSheet } = await loadSheets();
 
         // --- DATE LOGIC ---
         // By default, we take today
-        let finalDate = new Date().toLocaleDateString('de-DE');
-
-        // If the date comes from the front end (YYYY-MM-DD), convert it to DD.MM.YYYY.
-        if (body.date) {
-            const parts = body.date.split('-'); // [2025, 12, 15]
-            if (parts.length === 3) {
-                finalDate = `${parts[2]}.${parts[1]}.${parts[0]}`; // 15.12.2025
-            }
-        }
+        const finalDate = toGermanDateFromIso(body.date) || new Date().toLocaleDateString('de-DE');
 
 
         // 1. Add Job to Sheet (Always direct write)
@@ -55,7 +59,7 @@ export async function POST(request: Request) {
             company: body.company,
             role: body.role,
             status: body.status || 'Waiting', //  Используем статус из формы или Waiting
-            stage: 'CV',
+            stage: body.stage || 'CV',
             link: body.link,
             date_applied: finalDate,
             notes: body.notes || '',

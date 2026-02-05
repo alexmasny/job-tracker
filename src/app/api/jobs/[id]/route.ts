@@ -3,6 +3,29 @@ import { NextResponse } from 'next/server';
 import { loadSheets } from '@/lib/googleSheets';
 import { getCachedData, invalidateCache } from '@/lib/store';
 
+type UpdateJobPayload = {
+    type: 'UPDATE_JOB';
+    company?: string;
+    role?: string;
+    link?: string;
+    date_applied?: string;
+    status?: string;
+    stage?: string;
+    notes?: string;
+    description?: string;
+};
+
+type AddActivityPayload = {
+    type: 'ADD_ACTIVITY';
+    date: string;
+    action: string;
+    notes?: string;
+    updateStatus?: string | null;
+    updateStage?: string | null;
+};
+
+type JobPatchPayload = UpdateJobPayload | AddActivityPayload;
+
 // GET: Fetch Single Job
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -24,7 +47,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    const body = await request.json();
+    const body = (await request.json()) as JobPatchPayload;
     const { jobsSheet, activitiesSheet } = await loadSheets();
 
     try {
@@ -115,5 +138,4 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         return NextResponse.json({ success: false, error: 'Update failed' }, { status: 500 });
     }
 }
-
 
