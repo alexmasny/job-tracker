@@ -10,14 +10,16 @@ export const JOB_STATUSES = [
 
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
+/**
+ * Describe on which stage a job was rejected
+ */
 export const JOB_STAGES = [
     'CV',
     '1st interview',
     '2nd interview',
     'Tech Challenge',
     'Last Interview',
-    'Offer',
-    'Rejected'
+    'Offer'
 ] as const;
 
 export type JobStage = (typeof JOB_STAGES)[number];
@@ -64,11 +66,11 @@ export const JOB_WORKFLOW: JobWorkflowItem[] = [
     {
         label: '❌ Absage (Ablehnung)',
         status: 'No hire',
-        stage: 'Rejected'
+        stage: null
     },
     {
         label: '❌ Ghosting / Keine Antwort',
         status: 'No answer',
-        stage: 'Rejected'
+        stage: null
     }
 ];
