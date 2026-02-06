@@ -80,7 +80,7 @@ async function migrate() {
 
     console.log('⏳ Preparing data...');
 
-    for (const row of records) {
+    for (const row of records as any[]) {
         const company = row['Firmenname'];
         const action = row['Maßnahmen'];
         const role = row['Rolle'];
@@ -137,7 +137,7 @@ async function migrate() {
         for (let i = 0; i < jobsToInsert.length; i += chunkSize) {
             const chunk = jobsToInsert.slice(i, i + chunkSize);
             await jobSheet.addRows(chunk);
-            console.log(`   ...batch ${i/chunkSize + 1} done`);
+            console.log(`   ...batch ${i / chunkSize + 1} done`);
         }
     }
 
@@ -147,7 +147,7 @@ async function migrate() {
         for (let i = 0; i < activitiesToInsert.length; i += chunkSize) {
             const chunk = activitiesToInsert.slice(i, i + chunkSize);
             await activitySheet.addRows(chunk);
-            console.log(`   ...batch ${i/chunkSize + 1} done`);
+            console.log(`   ...batch ${i / chunkSize + 1} done`);
         }
     }
 

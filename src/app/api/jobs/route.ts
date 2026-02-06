@@ -60,7 +60,7 @@ export async function POST(request: Request) {
             role: body.role,
             status: body.status || 'Waiting', //  Используем статус из формы или Waiting
             stage: body.stage || 'CV',
-            link: body.link,
+            link: body.link || '',
             date_applied: finalDate,
             notes: body.notes || '',
             description: body.description || ''

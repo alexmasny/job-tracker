@@ -66,7 +66,7 @@ export default function Home() {
     // Handler for filter changes
     const handleFilterChange = (category: 'status' | 'stage' | 'company', value: string) => {
         setFilters(prev => {
-            const current = prev[category];
+            const current = prev[category] as string[];
             const updated = current.includes(value)
                 ? current.filter(item => item !== value) // Remove if exists
                 : [...current, value]; // Add if doesn't exist

@@ -3,6 +3,7 @@
 import { useEffect, useState, use, useRef } from 'react';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
+import { useForm } from '@tanstack/react-form';
 import { JOB_STAGES, JOB_STATUSES, JOB_WORKFLOW } from '@/lib/jobConstants';
 import type { JobStage, JobStatus, JobWorkflowItem } from '@/lib/jobConstants';
 import type { Activity, Job } from '@/lib/types';
@@ -28,15 +29,71 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
     const [isEditing, setIsEditing] = useState(false);
     const [editForm, setEditForm] = useState({ company: '', role: '', link: '', date_applied: '', description: '' });
 
-    // Activity Form State
-    const [activityForm, setActivityForm] = useState({
-        date: '',
-        action: '',
-        notes: ''
+    // Pending Logic for Quick Actions
+    const [pendingUpdates, setPendingUpdates] = useState<{ status?: JobStatus | null, stage?: JobStage | null }>({});
+
+    // TanStack Form
+    const form = useForm({
+        defaultValues: {
+            date: '',
+            action: '',
+            notes: ''
+        },
+        onSubmit: async ({ value }) => {
+            if (!job) return;
+            setIsSubmitting(true);
+
+            const rawDate = value.date ? new Date(value.date) : new Date();
+            const formattedDate = rawDate.toLocaleDateString('de-DE');
+
+            const payload: AddActivityPayload = {
+                type: 'ADD_ACTIVITY',
+                date: formattedDate,
+                action: value.action,
+                notes: value.notes,
+                updateStatus: pendingUpdates.status,
+                updateStage: pendingUpdates.stage
+            };
+
+            // Optimistic UI Update
+            if (pendingUpdates.status || pendingUpdates.stage) {
+                setJob((prev: any) => prev ? ({
+                    ...prev,
+                    status: pendingUpdates.status || prev.status,
+                    stage: pendingUpdates.stage || prev.stage
+                }) : null);
+            }
+
+            try {
+                await fetch(`/api/jobs/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+
+                await fetchJob();
+                form.reset();
+                setPendingUpdates({});
+            } catch (e) {
+                console.error("Failed to add activity", e);
+            } finally {
+                setIsSubmitting(false);
+            }
+        }
     });
 
     // Ref to scroll to notes when "Ablehnung" is clicked
     const notesInputRef = useRef<HTMLTextAreaElement>(null);
+
+    // Initial Date Set
+    useEffect(() => {
+        // Set default date to today
+        /* const today = new Date().toISOString().split('T')[0];
+           form.setFieldValue('date', today);
+           // NOTE: TanStack form defaultValues handled initial empty state, 
+           // but if we want today's date prefilled: 
+        */
+    }, []);
 
     const fetchJob = async () => {
         try {
@@ -114,73 +171,22 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
         });
     };
 
-    // Add Activity Handler
-    const handleAddActivity = async (e?: React.FormEvent, quickActionLabel?: string, updateStatus?: string | null, updateStage?: string | null) => {
-        if (e) e.preventDefault();
-        if (!job) return;
-
-        setIsSubmitting(true);
-
-        const rawDate = activityForm.date ? new Date(activityForm.date) : new Date();
-        const formattedDate = rawDate.toLocaleDateString('de-DE');
-        const actionText = quickActionLabel || activityForm.action;
-
-        // payload creation
-        const payload: AddActivityPayload = {
-            type: 'ADD_ACTIVITY',
-            date: formattedDate,
-            action: actionText,
-            notes: activityForm.notes,
-            updateStatus: updateStatus,
-            updateStage: updateStage
-        };
-
-        // Optimistic UI Update (if we have status instructions)
-        if (updateStatus || updateStage) {
-            setJob((prev: any) => prev ? ({
-                ...prev,
-                status: updateStatus || prev.status,
-                stage: updateStage || prev.stage
-            }) : null);
-        }
-
-        await fetch(`/api/jobs/${id}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-        });
-
-        setActivityForm({ date: '', action: '', notes: '' });
-        await fetchJob();
-        setIsSubmitting(false);
-    };
-
     // Smart Quick Action Handler
     const handleQuickClick = (workflowItem: JobWorkflowItem) => {
-        // If Rejection ("Absage") or "No Answer" -> Pre-fill form so user can add notes optionally
-        // We check 'No hire' status or 'Rejected' stage to identify these cases roughly, or just rely on manual check
-        // For now, let's say if it maps to "No hire" or "No answer" status, we pause for notes.
-        const isNegative = workflowItem.status === 'No hire' || workflowItem.status === 'No answer';
+        // Prefill form
+        form.setFieldValue('action', workflowItem.label);
+        form.setFieldValue('notes', ''); // Clear notes for fresh start
 
-        if (isNegative) {
-            setActivityForm(prev => ({ ...prev, action: workflowItem.label, notes: '' }));
-            // Focus the notes field
-            setTimeout(() => notesInputRef.current?.focus(), 100);
+        // Set pending updates
+        setPendingUpdates({
+            status: workflowItem.status,
+            stage: workflowItem.stage
+        });
 
-            // Note: The user still needs to click "Add Log Entry" to submit, 
-            // BUT we need to make sure `handleAddActivity` picks up the status changes from this specific item.
-            // This is tricky because `handleAddActivity` normally uses `activityForm` state which doesn't store the target status.
-
-            // SOLUTON: We will just submit it immediately for now to follow the requested "Click -> Done" flow.
-            // If the user *wants* to add notes for rejection, they can do it via the standard form or we just auto-submit.
-            // The user request implied "Click button -> we know status -> send request".
-            // So to match the requested solution exactly:
-            handleAddActivity(undefined, workflowItem.label, workflowItem.status, workflowItem.stage);
-
-        } else {
-            // Otherwise submit immediately
-            handleAddActivity(undefined, workflowItem.label, workflowItem.status, workflowItem.stage);
-        }
+        // Focus notes immediately
+        setTimeout(() => {
+            notesInputRef.current?.focus();
+        }, 50);
     };
 
     if (loading) return <div className="p-12 text-center text-gray-500">Loading...</div>;
@@ -317,23 +323,88 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                     <div className="space-y-6">
                         <div className="bg-white dark:bg-card dark:text-foreground rounded-xl shadow-sm border border-gray-200 dark:border-border p-6 sticky top-6">
                             <h3 className="font-bold text-gray-800 dark:text-foreground mb-4">Add New Activity</h3>
-                            <form onSubmit={(e) => handleAddActivity(e)}>
+                            <form onSubmit={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                form.handleSubmit();
+                            }}>
                                 <div className="mb-3">
-                                    <label className="block text-xs font-medium text-gray-500 mb-1">Date</label>
-                                    <input type="date" className="w-full border border-gray-300 dark:border-border dark:bg-background rounded px-3 py-2 text-sm"
-                                        value={activityForm.date} onChange={e => setActivityForm({ ...activityForm, date: e.target.value })} />
+                                    <form.Field
+                                        name="date"
+                                        children={(field) => (
+                                            <>
+                                                <label className="block text-xs font-medium text-gray-500 mb-1">Date</label>
+                                                <input
+                                                    type="date"
+                                                    disabled={isSubmitting}
+                                                    name={field.name}
+                                                    value={field.state.value}
+                                                    onBlur={field.handleBlur}
+                                                    onChange={(e) => field.handleChange(e.target.value)}
+                                                    className="w-full border border-gray-300 dark:border-border dark:bg-background rounded px-3 py-2 text-sm"
+                                                />
+                                            </>
+                                        )}
+                                    />
                                 </div>
                                 <div className="mb-3">
-                                    <label className="block text-xs font-medium text-gray-500 mb-1">Action</label>
-                                    <input type="text" className="w-full border border-gray-300 dark:border-border dark:bg-background rounded px-3 py-2 text-sm" required
-                                        value={activityForm.action} onChange={e => setActivityForm({ ...activityForm, action: e.target.value })} />
+                                    <form.Field
+                                        name="action"
+                                        validators={{
+                                            onChange: ({ value }) => !value ? 'Action is required' : undefined
+                                        }}
+                                        children={(field) => (
+                                            <>
+                                                <label className="block text-xs font-medium text-gray-500 mb-1">Action</label>
+                                                <input
+                                                    type="text"
+                                                    required
+                                                    disabled={isSubmitting}
+                                                    name={field.name}
+                                                    value={field.state.value}
+                                                    onBlur={field.handleBlur}
+                                                    onChange={(e) => field.handleChange(e.target.value)}
+                                                    className="w-full border border-gray-300 dark:border-border dark:bg-background rounded px-3 py-2 text-sm"
+                                                />
+                                                {field.state.meta.errors ? (
+                                                    <em role="alert" className="text-red-500 text-xs">{field.state.meta.errors.join(', ')}</em>
+                                                ) : null}
+                                            </>
+                                        )}
+                                    />
                                 </div>
                                 <div className="mb-4">
-                                    <label className="block text-xs font-medium text-gray-500 mb-1">Notes</label>
-                                    <textarea rows={3} ref={notesInputRef} className="w-full border border-gray-300 dark:border-border dark:bg-background rounded px-3 py-2 text-sm"
-                                        value={activityForm.notes} onChange={e => setActivityForm({ ...activityForm, notes: e.target.value })} />
+                                    <form.Field
+                                        name="notes"
+                                        children={(field) => (
+                                            <>
+                                                <label className="block text-xs font-medium text-gray-500 mb-1">Notes</label>
+                                                <textarea
+                                                    rows={3}
+                                                    ref={notesInputRef}
+                                                    disabled={isSubmitting}
+                                                    name={field.name}
+                                                    value={field.state.value}
+                                                    onBlur={field.handleBlur}
+                                                    onChange={(e) => field.handleChange(e.target.value)}
+                                                    className="w-full border border-gray-300 dark:border-border dark:bg-background rounded px-3 py-2 text-sm"
+                                                />
+                                            </>
+                                        )}
+                                    />
                                 </div>
-                                <button type="submit" disabled={isSubmitting} className="w-full bg-blue-600 text-white font-medium py-2 rounded hover:bg-blue-700 transition disabled:opacity-50">Add Log Entry</button>
+                                <form.Subscribe
+                                    selector={(state) => [state.canSubmit, state.isSubmitting]}
+                                    children={([canSubmit, isSubmitting]) => (
+                                        <button
+                                            type="submit"
+                                            disabled={!canSubmit || isSubmitting}
+                                            className="w-full bg-blue-600 text-white font-medium py-2 rounded hover:bg-blue-700 transition disabled:opacity-50"
+                                        >
+                                            {isSubmitting ? 'Adding...' : 'Add Log Entry'}
+                                        </button>
+                                    )}
+                                />
                             </form>
 
                             {/* NEW DYNAMIC BUTTONS */}
@@ -358,7 +429,6 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
