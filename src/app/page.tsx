@@ -1,6 +1,7 @@
 // src/app/page.tsx
 'use client';
 import { useEffect, useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import JobFilters from '@/components/JobFilters';
 import AddJobModal from '@/components/AddJobModal';
 import Link from 'next/link';
@@ -9,6 +10,7 @@ import type { JobStatus, JobStage } from '@/lib/jobConstants';
 import type { Job } from '@/lib/types';
 
 export default function Home() {
+    const router = useRouter();
     const [jobs, setJobs] = useState<Job[]>([]);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -130,7 +132,11 @@ export default function Home() {
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
                                     {filteredJobs.map((job) => (
-                                        <tr key={job.id} className="hover:bg-blue-50/30 dark:hover:bg-blue-900/10 transition group">
+                                        <tr
+                                            key={job.id}
+                                            onClick={() => router.push(`/jobs/${job.id}`)}
+                                            className="hover:bg-blue-50 dark:hover:bg-blue-900/20 transition group cursor-pointer"
+                                        >
                                             <td className="px-6 py-4">
                                                 <div className="font-medium text-foreground">{job.company}</div>
                                                 <div className="text-sm text-muted-foreground">{job.role}</div>
@@ -148,20 +154,18 @@ export default function Home() {
                                             <td className="px-6 py-4 text-sm text-foreground">{job.stage}</td>
                                             <td className="px-6 py-4 text-sm text-muted-foreground">{job.date_applied}</td>
                                             <td className="px-6 py-4 text-sm">
-                                                <div className="flex gap-3">
-                                                    {job.link && (
-                                                        <a href={job.link} target="_blank" rel="noopener noreferrer"
-                                                            className="text-blue-600 hover:text-blue-800 font-medium">
-                                                            Job Link
-                                                        </a>
-                                                    )}
-                                                    <Link
-                                                        href={`/jobs/${job.id}`}
-                                                        className="text-muted-foreground hover:text-foreground font-medium hover:underline"
+                                                {job.link && (
+                                                    <a
+                                                        href={job.link}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-700 bg-indigo-100 hover:bg-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/50 dark:hover:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                                     >
-                                                        Details
-                                                    </Link>
-                                                </div>
+                                                        Job Link
+                                                    </a>
+                                                )}
+
                                             </td>
                                         </tr>
                                     ))}
@@ -182,6 +186,6 @@ export default function Home() {
                     setFilters(prev => ({ ...prev, status: ['Waiting'] }));
                 }}
             />
-        </main>
+        </main >
     );
 }
