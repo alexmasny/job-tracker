@@ -134,7 +134,12 @@ export default function Home() {
                                     {filteredJobs.map((job) => (
                                         <tr
                                             key={job.id}
-                                            onClick={() => router.push(`/jobs/${job.id}`)}
+                                            onClick={(e) => {
+                                                // Prevent navigation if clicking on a button or link inside the row
+                                                const target = e.target as HTMLElement;
+                                                if (target.closest('a') || target.closest('button')) return;
+                                                router.push(`/jobs/${job.id}`);
+                                            }}
                                             className="hover:bg-blue-50 dark:hover:bg-blue-900/20 transition group cursor-pointer"
                                         >
                                             <td className="px-6 py-4">
@@ -159,7 +164,6 @@ export default function Home() {
                                                         href={job.link}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        onClick={(e) => e.stopPropagation()}
                                                         className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-700 bg-indigo-100 hover:bg-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/50 dark:hover:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                                     >
                                                         Job Link
