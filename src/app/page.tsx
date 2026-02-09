@@ -15,6 +15,8 @@ export default function Home() {
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
+    const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+
     // Filter State
     // Default: 'Waiting' is selected, so the user sees active tasks first.
     const [filters, setFilters] = useState<{
@@ -95,15 +97,33 @@ export default function Home() {
                 </button>
             </header>
 
-            <div className="flex-1 max-w-400 w-full mx-auto p-8 flex gap-8 items-start">
+            <div className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-8 flex flex-col md:flex-row gap-6 md:gap-8 items-start">
+
+                {/* Mobile Filter Toggle */}
+                <div className="w-full md:hidden flex justify-between items-center mb-2">
+                    <button
+                        onClick={() => setIsFiltersOpen(!isFiltersOpen)}
+                        className="text-sm font-medium text-blue-600 flex items-center gap-2"
+                    >
+                        <span>{isFiltersOpen ? 'Hide Filters' : 'Show Filters'}</span>
+                        <svg className={`w-4 h-4 transition-transform ${isFiltersOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                    </button>
+                    {(filters.status.length > 0 || filters.stage.length > 0 || filters.company.length > 0) && (
+                        <span className="text-xs text-muted-foreground bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
+                            Active Filters
+                        </span>
+                    )}
+                </div>
 
                 {/* Left Sidebar Filters */}
-                <JobFilters
-                    jobs={jobs}
-                    selectedFilters={filters}
-                    onFilterChange={handleFilterChange}
-                    onClear={() => setFilters({ status: [], stage: [], company: [] })}
-                />
+                <div className={`${isFiltersOpen ? 'block' : 'hidden'} md:block w-full md:w-auto`}>
+                    <JobFilters
+                        jobs={jobs}
+                        selectedFilters={filters}
+                        onFilterChange={handleFilterChange}
+                        onClear={() => setFilters({ status: [], stage: [], company: [] })}
+                    />
+                </div>
 
                 {/* Main Content Table */}
                 <div className="flex-1 bg-card shadow-sm rounded-lg border border-border overflow-hidden">
@@ -118,63 +138,112 @@ export default function Home() {
                             </button>
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
-                                <thead
-                                    className="bg-muted text-muted-foreground text-xs uppercase font-semibold tracking-wider">
-                                    <tr>
-                                        <th className="px-6 py-4 border-b border-border">Company & Role</th>
-                                        <th className="px-6 py-4 border-b border-border">Status</th>
-                                        <th className="px-6 py-4 border-b border-border">Stage</th>
-                                        <th className="px-6 py-4 border-b border-border">Date Applied</th>
-                                        <th className="px-6 py-4 border-b border-border">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-100">
-                                    {filteredJobs.map((job) => (
-                                        <tr
-                                            key={job.id}
-                                            onClick={(e) => {
-                                                // Prevent navigation if clicking on a button or link inside the row
-                                                const target = e.target as HTMLElement;
-                                                if (target.closest('a') || target.closest('button')) return;
-                                                router.push(`/jobs/${job.id}`);
-                                            }}
-                                            className="hover:bg-blue-50 dark:hover:bg-blue-900/20 transition group cursor-pointer"
-                                        >
-                                            <td className="px-6 py-4">
-                                                <div className="font-medium text-foreground">{job.company}</div>
-                                                <div className="text-sm text-muted-foreground">{job.role}</div>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                          ${job.status === 'Interviewing' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
-                                                        job.status === 'Waiting' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300' :
-                                                            /*job.status === 'Planned' ? 'bg-purple-100 text-purple-800' :*/
-                                                            job.status === 'No hire' ? 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400' :
-                                                                'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'}`}>
-                                                    {job.status}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 text-sm text-foreground">{job.stage}</td>
-                                            <td className="px-6 py-4 text-sm text-muted-foreground">{job.date_applied}</td>
-                                            <td className="px-6 py-4 text-sm">
-                                                {job.link && (
-                                                    <a
-                                                        href={job.link}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-700 bg-indigo-100 hover:bg-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/50 dark:hover:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                                                    >
-                                                        Job Link
-                                                    </a>
-                                                )}
 
-                                            </td>
+                        <div>
+                            {/* Mobile Card View */}
+                            <div className="grid grid-cols-1 gap-4 md:hidden p-4">
+                                {filteredJobs.map((job) => (
+                                    <div
+                                        key={job.id}
+                                        onClick={(e) => {
+                                            const target = e.target as HTMLElement;
+                                            if (target.closest('a') || target.closest('button')) return;
+                                            router.push(`/jobs/${job.id}`);
+                                        }}
+                                        className="bg-background border border-border rounded-lg p-4 shadow-sm active:scale-[0.98] transition-transform cursor-pointer relative"
+                                    >
+                                        <div className="flex justify-between items-start mb-2">
+                                            <div>
+                                                <h3 className="font-semibold text-foreground">{job.role}</h3>
+                                                <p className="text-sm text-muted-foreground">{job.company}</p>
+                                            </div>
+                                            <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium
+                                                ${job.status === 'Interviewing' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
+                                                    job.status === 'Waiting' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300' :
+                                                        job.status === 'No hire' ? 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400' :
+                                                            'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'}`}>
+                                                {job.status}
+                                            </span>
+                                        </div>
+                                        <div className="flex justify-between items-end mt-4">
+                                            <div className="text-xs text-muted-foreground">
+                                                <span className="block mb-1">Stage: <span className="text-foreground font-medium">{job.stage}</span></span>
+                                                <span>Applied: {job.date_applied}</span>
+                                            </div>
+                                            {job.link && (
+                                                <a
+                                                    href={job.link}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center px-3 py-1.5 border border-gray-200 dark:border-gray-700 text-xs font-medium rounded-md text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700"
+                                                >
+                                                    Link ↗
+                                                </a>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Desktop Table View */}
+                            <div className="hidden md:block overflow-x-auto">
+                                <table className="w-full text-left border-collapse">
+                                    <thead
+                                        className="bg-muted text-muted-foreground text-xs uppercase font-semibold tracking-wider">
+                                        <tr>
+                                            <th className="px-6 py-4 border-b border-border">Company & Role</th>
+                                            <th className="px-6 py-4 border-b border-border">Status</th>
+                                            <th className="px-6 py-4 border-b border-border">Stage</th>
+                                            <th className="px-6 py-4 border-b border-border">Date Applied</th>
+                                            <th className="px-6 py-4 border-b border-border">Actions</th>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-100">
+                                        {filteredJobs.map((job) => (
+                                            <tr
+                                                key={job.id}
+                                                onClick={(e) => {
+                                                    // Prevent navigation if clicking on a button or link inside the row
+                                                    const target = e.target as HTMLElement;
+                                                    if (target.closest('a') || target.closest('button')) return;
+                                                    router.push(`/jobs/${job.id}`);
+                                                }}
+                                                className="hover:bg-blue-50 dark:hover:bg-blue-900/20 transition group cursor-pointer"
+                                            >
+                                                <td className="px-6 py-4">
+                                                    <div className="font-medium text-foreground">{job.company}</div>
+                                                    <div className="text-sm text-muted-foreground">{job.role}</div>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                          ${job.status === 'Interviewing' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
+                                                            job.status === 'Waiting' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300' :
+                                                                /*job.status === 'Planned' ? 'bg-purple-100 text-purple-800' :*/
+                                                                job.status === 'No hire' ? 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400' :
+                                                                    'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'}`}>
+                                                        {job.status}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4 text-sm text-foreground">{job.stage}</td>
+                                                <td className="px-6 py-4 text-sm text-muted-foreground">{job.date_applied}</td>
+                                                <td className="px-6 py-4 text-sm">
+                                                    {job.link && (
+                                                        <a
+                                                            href={job.link}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-700 bg-indigo-100 hover:bg-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/50 dark:hover:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                                        >
+                                                            Job Link
+                                                        </a>
+                                                    )}
+
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     )}
                 </div>

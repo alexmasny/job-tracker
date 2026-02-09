@@ -37,7 +37,7 @@ export default function JobFilters({ jobs, selectedFilters, onFilterChange, onCl
     });
 
     return (
-        <div className="w-64 flex-shrink-0 pr-6 border-r border-border">
+        <div className="w-full md:w-64 flex-shrink-0 md:pr-6 md:border-r border-border mb-6 md:mb-0">
             <div className="flex justify-between items-center mb-4">
                 <h2 className="font-bold text-foreground">Filters</h2>
                 {(selectedFilters.status.length > 0 || selectedFilters.stage.length > 0 || selectedFilters.company.length > 0) && (
