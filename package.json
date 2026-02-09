@@ -13,6 +13,7 @@
     "@dotenvx/dotenvx": "^1.51.2",
     "@tailwindcss/typography": "^0.5.19",
     "@tanstack/react-form": "^1.28.0",
+    "@tanstack/react-table": "^8.21.3",
     "csv-parse": "^6.1.0",
     "google-auth-library": "^10.5.0",
     "google-spreadsheet": "^5.0.2",
