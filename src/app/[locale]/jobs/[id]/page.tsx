@@ -4,6 +4,7 @@ import { useEffect, useState, use, useRef } from 'react';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import { useForm } from '@tanstack/react-form';
+import { useTranslations } from 'next-intl';
 import { JOB_STAGES, JOB_STATUSES, JOB_WORKFLOW } from '@/lib/jobConstants';
 import type { JobStage, JobStatus, JobWorkflowItem } from '@/lib/jobConstants';
 import type { Activity, Job } from '@/lib/types';
@@ -20,6 +21,9 @@ type AddActivityPayload = {
 
 export default function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
+    const t = useTranslations('JobDetail');
+    const tStatus = useTranslations('JobStatus');
+    const tStage = useTranslations('JobStage');
 
     const [job, setJob] = useState<Job | null>(null);
     const [loading, setLoading] = useState(true);
@@ -189,14 +193,14 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
         }, 50);
     };
 
-    if (loading) return <div className="p-12 text-center text-gray-500">Loading...</div>;
-    if (!job) return <div className="p-12 text-center text-red-500">Job not found</div>;
+    if (loading) return <div className="p-12 text-center text-gray-500">{t('loading')}</div>;
+    if (!job) return <div className="p-12 text-center text-red-500">{t('notFound')}</div>;
 
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-background p-6 md:p-10">
             <div className="max-w-5xl mx-auto">
                 <Link href="/" className="inline-flex items-center text-gray-500 hover:text-blue-600 mb-6 transition">
-                    ← Back to Dashboard
+                    {t('backToDashboard')}
                 </Link>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -213,14 +217,14 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                             <h2 className="text-lg text-gray-600 dark:text-muted-foreground font-medium">{job.role}</h2>
                                         </div>
                                         <button onClick={() => setIsEditing(true)} className="text-gray-400 hover:text-blue-600 p-2">
-                                            ✏️ Edit
+                                            {t('edit')}
                                         </button>
                                     </div>
                                     <div className="mb-6">
                                         {job.link && (
-                                            <a href={job.link} target="_blank" className="text-blue-600 dark:text-blue-400 hover:underline text-sm block">Job Advertisement ↗</a>
+                                            <a href={job.link} target="_blank" className="text-blue-600 dark:text-blue-400 hover:underline text-sm block">{t('jobAdvertisement')}</a>
                                         )}
-                                        <span className="text-sm text-gray-400 block mt-1">Applied: {job.date_applied}</span>
+                                        <span className="text-sm text-gray-400 block mt-1">{t('applied', { date: job.date_applied })}</span>
                                     </div>
                                 </>
                             ) : (
@@ -228,61 +232,61 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                 <div className="space-y-4 mb-6">
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-xs font-bold text-gray-500 uppercase">Company</label>
+                                            <label className="block text-xs font-bold text-gray-500 uppercase">{t('company')}</label>
                                             <input className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded p-2"
                                                 value={editForm.company} onChange={e => setEditForm({ ...editForm, company: e.target.value })} />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-bold text-gray-500 uppercase">Date Applied</label>
+                                            <label className="block text-xs font-bold text-gray-500 uppercase">{t('date')}</label>
                                             <input type="date" className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded p-2"
                                                 value={editForm.date_applied} onChange={e => setEditForm({ ...editForm, date_applied: e.target.value })} />
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 uppercase">Role</label>
+                                        <label className="block text-xs font-bold text-gray-500 uppercase">{t('role')}</label>
                                         <input className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded p-2"
                                             value={editForm.role} onChange={e => setEditForm({ ...editForm, role: e.target.value })} />
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 uppercase">Link</label>
+                                        <label className="block text-xs font-bold text-gray-500 uppercase">{t('link')}</label>
                                         <input className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded p-2"
                                             value={editForm.link} onChange={e => setEditForm({ ...editForm, link: e.target.value })} />
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 uppercase">Description</label>
+                                        <label className="block text-xs font-bold text-gray-500 uppercase">{t('description')}</label>
                                         <textarea className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded p-2 font-mono text-xs"
                                             rows={6}
                                             value={editForm.description} onChange={e => setEditForm({ ...editForm, description: e.target.value })} />
                                     </div>
                                     <div className="flex gap-2 pt-2">
-                                        <button onClick={saveJobDetails} disabled={isSubmitting} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm">Save</button>
-                                        <button onClick={() => setIsEditing(false)} className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 text-sm">Cancel</button>
+                                        <button onClick={saveJobDetails} disabled={isSubmitting} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm">{t('save')}</button>
+                                        <button onClick={() => setIsEditing(false)} className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 text-sm">{t('cancel')}</button>
                                     </div>
                                 </div>
                             )}
                             {/* ... Status Controls ... */}
                             <div className="grid grid-cols-2 gap-4 bg-gray-50 dark:bg-muted/50 p-4 rounded-lg border border-gray-100 dark:border-border">
                                 <div>
-                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Status</label>
+                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">{t('status')}</label>
                                     <select
                                         value={job.status}
                                         onChange={(e) => updateJobField('status', e.target.value as JobStatus)}
                                         className="w-full bg-white dark:bg-card border border-gray-300 dark:border-border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                                     >
                                         {JOB_STATUSES.map(s => (
-                                            <option key={s} value={s}>{s}</option>
+                                            <option key={s} value={s}>{tStatus(s)}</option>
                                         ))}
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Stage</label>
+                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">{t('stage')}</label>
                                     <select
                                         value={job.stage}
                                         onChange={(e) => updateJobField('stage', e.target.value as JobStage)}
                                         className="w-full bg-white dark:bg-card border border-gray-300 dark:border-border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                                     >
                                         {JOB_STAGES.map(s => (
-                                            <option key={s} value={s}>{s}</option>
+                                            <option key={s} value={s}>{tStage(s)}</option>
                                         ))}
                                     </select>
                                 </div>
@@ -292,7 +296,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                         {/* Description Card */}
                         {job.description && (
                             <div className="bg-white dark:bg-card dark:text-foreground rounded-xl shadow-sm border border-gray-200 dark:border-border p-6 mb-6">
-                                <h3 className="text-lg font-bold text-gray-800 dark:text-foreground mb-4">Job Description</h3>
+                                <h3 className="text-lg font-bold text-gray-800 dark:text-foreground mb-4">{t('jobDescription')}</h3>
                                 <div className="prose dark:prose-invert max-w-none text-sm leading-relaxed text-gray-700 dark:text-gray-300">
                                     <ReactMarkdown>{job.description}</ReactMarkdown>
                                 </div>
@@ -301,7 +305,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
 
                         {/* Activity Log */}
                         <div className="bg-white dark:bg-card dark:text-foreground rounded-xl shadow-sm border border-gray-200 dark:border-border p-6">
-                            <h3 className="text-lg font-bold text-gray-800 dark:text-foreground mb-6">Activity Log</h3>
+                            <h3 className="text-lg font-bold text-gray-800 dark:text-foreground mb-6">{t('activityLog')}</h3>
                             <div className="relative border-l-2 border-gray-100 dark:border-border ml-3 space-y-8">
                                 {job.activities.slice().reverse().map((act: Activity) => (
                                     <div key={act.id} className="relative pl-8">
@@ -322,7 +326,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                     {/* RIGHT COLUMN (Add Activity) */}
                     <div className="space-y-6">
                         <div className="bg-white dark:bg-card dark:text-foreground rounded-xl shadow-sm border border-gray-200 dark:border-border p-6 sticky top-6">
-                            <h3 className="font-bold text-gray-800 dark:text-foreground mb-4">Add New Activity</h3>
+                            <h3 className="font-bold text-gray-800 dark:text-foreground mb-4">{t('addNewActivity')}</h3>
                             <form onSubmit={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
@@ -333,7 +337,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                         name="date"
                                         children={(field) => (
                                             <>
-                                                <label className="block text-xs font-medium text-gray-500 mb-1">Date</label>
+                                                <label className="block text-xs font-medium text-gray-500 mb-1">{t('date')}</label>
                                                 <input
                                                     type="date"
                                                     disabled={isSubmitting}
@@ -351,11 +355,11 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                     <form.Field
                                         name="action"
                                         validators={{
-                                            onChange: ({ value }) => !value ? 'Action is required' : undefined
+                                            onChange: ({ value }) => !value ? t('actionRequired') : undefined
                                         }}
                                         children={(field) => (
                                             <>
-                                                <label className="block text-xs font-medium text-gray-500 mb-1">Action</label>
+                                                <label className="block text-xs font-medium text-gray-500 mb-1">{t('action')}</label>
                                                 <input
                                                     type="text"
                                                     required
@@ -378,7 +382,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                         name="notes"
                                         children={(field) => (
                                             <>
-                                                <label className="block text-xs font-medium text-gray-500 mb-1">Notes</label>
+                                                <label className="block text-xs font-medium text-gray-500 mb-1">{t('notes')}</label>
                                                 <textarea
                                                     rows={3}
                                                     ref={notesInputRef}
@@ -401,7 +405,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                             disabled={!canSubmit || isSubmitting}
                                             className="w-full bg-blue-600 text-white font-medium py-2 rounded hover:bg-blue-700 transition disabled:opacity-50"
                                         >
-                                            {isSubmitting ? 'Adding...' : 'Add Log Entry'}
+                                            {isSubmitting ? t('adding') : t('addLogEntry')}
                                         </button>
                                     )}
                                 />
@@ -420,8 +424,8 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                         {/* Hint on hover */}
                                         {(item.status || item.stage) && (
                                             <span className="text-[10px] text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                → {item.status && item.status + (item.stage ? ` / ${item.stage}` : '')}
-                                                {!item.status && item.stage ? `→ ${item.stage}` : ''}
+                                                → {item.status && tStatus(item.status) + (item.stage ? ` / ${tStage(item.stage)}` : '')}
+                                                {!item.status && item.stage ? `→ ${tStage(item.stage)}` : ''}
                                             </span>
                                         )}
                                     </button>

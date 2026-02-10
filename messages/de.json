@@ -24,17 +24,17 @@
         "Planned": "Geplant",
         "Waiting": "Wartend",
         "Interviewing": "Im Interview",
-        "Decision_needed": "Entscheidung nötig",
-        "No_hire": "Absage / Kein Angebot",
+        "Decision needed": "Entscheidung nötig",
+        "No hire": "Absage / Kein Angebot",
         "Done": "Erledigt",
-        "No_answer": "Keine Antwort"
+        "No answer": "Keine Antwort"
     },
     "JobStage": {
         "CV": "Lebenslauf",
-        "1st_interview": "1. Gespräch",
-        "2nd_interview": "2. Gespräch",
-        "Tech_Challenge": "Tech Challenge",
-        "Last_Interview": "Finales Interview",
+        "1st interview": "1. Gespräch",
+        "2nd interview": "2. Gespräch",
+        "Tech Challenge": "Tech Challenge",
+        "Last Interview": "Finales Interview",
         "Offer": "Angebot"
     },
     "AddJobModal": {
@@ -54,6 +54,33 @@
         "status": "Status",
         "stage": "Phase",
         "company": "Firma",
-        "clear": "Filter löschen"
+        "clear": "Filter löschen",
+        "clearAll": "Alle löschen",
+        "whereItStopped": "Wo hat es aufgehört?"
+    },
+    "JobDetail": {
+        "backToDashboard": "← Zurück zur Übersicht",
+        "edit": "✏️ Bearbeiten",
+        "jobAdvertisement": "Stellenanzeige ↗",
+        "applied": "Beworben am: {date}",
+        "status": "Status",
+        "stage": "Phase",
+        "jobDescription": "Stellenbeschreibung",
+        "activityLog": "Aktivitätenprotokoll",
+        "addNewActivity": "Neue Aktivität hinzufügen",
+        "date": "Datum",
+        "action": "Aktion",
+        "notes": "Notizen",
+        "addLogEntry": "Eintrag hinzufügen",
+        "adding": "Füge hinzu...",
+        "save": "Speichern",
+        "cancel": "Abbrechen",
+        "company": "Firma",
+        "role": "Rolle",
+        "link": "Link",
+        "description": "Beschreibung",
+        "notFound": "Job nicht gefunden",
+        "loading": "Lädt...",
+        "actionRequired": "Aktion ist erforderlich"
     }
 }

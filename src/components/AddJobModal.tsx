@@ -1,6 +1,7 @@
 // src/components/AddJobModal.tsx
 import React, { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
+import { useTranslations } from 'next-intl';
 
 interface AddJobModalProps {
     isOpen: boolean;
@@ -9,6 +10,7 @@ interface AddJobModalProps {
 }
 
 export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalProps) {
+    const t = useTranslations('AddJobModal');
     const [loading, setLoading] = useState(false);
 
     const form = useForm({
@@ -56,7 +58,7 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                     ✕
                 </button>
 
-                <h2 className="text-xl font-bold mb-4">Add New Application</h2>
+                <h2 className="text-xl font-bold mb-4">{t('title')}</h2>
 
                 <form onSubmit={(e) => {
                     e.preventDefault();
@@ -70,7 +72,7 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                             name="date"
                             children={(field) => (
                                 <>
-                                    <label className="block text-sm font-medium text-muted-foreground mb-1">Date Applied</label>
+                                    <label className="block text-sm font-medium text-muted-foreground mb-1">{t('dateApplied')}</label>
                                     <input
                                         type="date"
                                         required
@@ -90,7 +92,7 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                             name="role"
                             children={(field) => (
                                 <>
-                                    <label className="block text-sm font-medium text-muted-foreground mb-1">Role / Position</label>
+                                    <label className="block text-sm font-medium text-muted-foreground mb-1">{t('role')}</label>
                                     <input
                                         required
                                         className="w-full px-3 py-2 bg-background border border-border rounded text-foreground focus:ring-2 focus:ring-blue-500 outline-none"
@@ -110,7 +112,7 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                             name="company"
                             children={(field) => (
                                 <>
-                                    <label className="block text-sm font-medium text-muted-foreground mb-1">Company Name</label>
+                                    <label className="block text-sm font-medium text-muted-foreground mb-1">{t('company')}</label>
                                     <input
                                         required
                                         className="w-full px-3 py-2 bg-background border border-border rounded text-foreground focus:ring-2 focus:ring-blue-500 outline-none"
@@ -130,7 +132,7 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                             name="link"
                             children={(field) => (
                                 <>
-                                    <label className="block text-sm font-medium text-muted-foreground mb-1">Link to Job Ad</label>
+                                    <label className="block text-sm font-medium text-muted-foreground mb-1">{t('link')}</label>
                                     <input
                                         type="url"
                                         className="w-full px-3 py-2 bg-background border border-border rounded text-foreground focus:ring-2 focus:ring-blue-500 outline-none"
@@ -172,7 +174,7 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                             name="notes"
                             children={(field) => (
                                 <>
-                                    <label className="block text-sm font-medium text-muted-foreground mb-1">Notes</label>
+                                    <label className="block text-sm font-medium text-muted-foreground mb-1">{t('notes')}</label>
                                     <textarea
                                         className="w-full px-3 py-2 bg-background border border-border rounded text-foreground focus:ring-2 focus:ring-blue-500 outline-none"
                                         rows={3}
@@ -192,7 +194,7 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                             name="status"
                             children={(field) => (
                                 <>
-                                    <label className="block text-sm font-medium text-muted-foreground mb-1">Initial Status</label>
+                                    <label className="block text-sm font-medium text-muted-foreground mb-1">{t('status')}</label>
                                     <div className="flex gap-4">
                                         <label className="flex items-center cursor-pointer">
                                             <input
@@ -226,7 +228,7 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                             onClick={onClose}
                             className="px-4 py-2 text-muted-foreground hover:bg-muted rounded"
                         >
-                            Cancel
+                            {t('cancel')}
                         </button>
                         <form.Subscribe
                             selector={(state) => [state.canSubmit, state.isSubmitting]}
@@ -236,7 +238,7 @@ export default function AddJobModal({ isOpen, onClose, onSuccess }: AddJobModalP
                                     disabled={!canSubmit || loading}
                                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
                                 >
-                                    {loading ? 'Saving...' : 'Add Application'}
+                                    {loading ? t('adding') : t('add')}
                                 </button>
                             )}
                         />

@@ -24,17 +24,17 @@
         "Planned": "Planned",
         "Waiting": "Waiting",
         "Interviewing": "Interviewing",
-        "Decision_needed": "Decision needed",
-        "No_hire": "No hire",
+        "Decision needed": "Decision needed",
+        "No hire": "No hire",
         "Done": "Done",
-        "No_answer": "No answer"
+        "No answer": "No answer"
     },
     "JobStage": {
         "CV": "CV",
-        "1st_interview": "1st interview",
-        "2nd_interview": "2nd interview",
-        "Tech_Challenge": "Tech Challenge",
-        "Last_Interview": "Last Interview",
+        "1st interview": "1st interview",
+        "2nd interview": "2nd interview",
+        "Tech Challenge": "Tech Challenge",
+        "Last Interview": "Last Interview",
         "Offer": "Offer"
     },
     "AddJobModal": {
@@ -54,6 +54,33 @@
         "status": "Status",
         "stage": "Stage",
         "company": "Company",
-        "clear": "Clear Filters"
+        "clear": "Clear Filters",
+        "clearAll": "Clear all",
+        "whereItStopped": "Where it stopped?"
+    },
+    "JobDetail": {
+        "backToDashboard": "← Back to Dashboard",
+        "edit": "✏️ Edit",
+        "jobAdvertisement": "Job Advertisement ↗",
+        "applied": "Applied: {date}",
+        "status": "Status",
+        "stage": "Stage",
+        "jobDescription": "Job Description",
+        "activityLog": "Activity Log",
+        "addNewActivity": "Add New Activity",
+        "date": "Date",
+        "action": "Action",
+        "notes": "Notes",
+        "addLogEntry": "Add Log Entry",
+        "adding": "Adding...",
+        "save": "Save",
+        "cancel": "Cancel",
+        "company": "Company",
+        "role": "Role",
+        "link": "Link",
+        "description": "Description",
+        "notFound": "Job not found",
+        "loading": "Loading...",
+        "actionRequired": "Action is required"
     }
 }
