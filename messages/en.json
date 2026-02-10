@@ -1,0 +1,58 @@
+{
+    "HomePage": {
+        "title": "JobTracker",
+        "results": "{count} Results",
+        "addApplication": "Add Application",
+        "showFilters": "Show Filters",
+        "hideFilters": "Hide Filters",
+        "activeFilters": "Active Filters",
+        "loading": "Loading your applications...",
+        "noJobs": "No jobs match your filters.",
+        "clearFilters": "Clear filters",
+        "table": {
+            "companyAndRole": "Company & Role",
+            "status": "Status",
+            "stage": "Stage",
+            "dateApplied": "Date Applied",
+            "actions": "Actions",
+            "jobLink": "Job Link",
+            "link": "Link"
+        }
+    },
+    "JobStatus": {
+        "Planned": "Planned",
+        "Waiting": "Waiting",
+        "Interviewing": "Interviewing",
+        "Decision_needed": "Decision needed",
+        "No_hire": "No hire",
+        "Done": "Done",
+        "No_answer": "No answer"
+    },
+    "JobStage": {
+        "CV": "CV",
+        "1st_interview": "1st interview",
+        "2nd_interview": "2nd interview",
+        "Tech_Challenge": "Tech Challenge",
+        "Last_Interview": "Last Interview",
+        "Offer": "Offer"
+    },
+    "AddJobModal": {
+        "title": "Add New Application",
+        "dateApplied": "Date Applied",
+        "company": "Company Name",
+        "role": "Role / Position",
+        "link": "Job Link (Optional)",
+        "status": "Initial Status",
+        "notes": "Notes",
+        "cancel": "Cancel",
+        "add": "Add Application",
+        "adding": "Adding..."
+    },
+    "Filters": {
+        "title": "Filters",
+        "status": "Status",
+        "stage": "Stage",
+        "company": "Company",
+        "clear": "Clear Filters"
+    }
+}

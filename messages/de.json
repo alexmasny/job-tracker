@@ -1,0 +1,58 @@
+{
+    "HomePage": {
+        "title": "JobTracker",
+        "results": "{count} Ergebnisse",
+        "addApplication": "Bewerbung hinzufügen",
+        "showFilters": "Filter anzeigen",
+        "hideFilters": "Filter verbergen",
+        "activeFilters": "Aktive Filter",
+        "loading": "Lade Ihre Bewerbungen...",
+        "noJobs": "Keine Jobs entsprechen Ihren Filtern.",
+        "clearFilters": "Filter zurücksetzen",
+        "table": {
+            "companyAndRole": "Firma & Rolle",
+            "status": "Status",
+            "stage": "Phase",
+            "dateApplied": "Beworben am",
+            "actions": "Aktionen",
+            "jobLink": "Zum Job",
+            "link": "Link"
+        }
+    },
+    "JobStatus": {
+        "Planned": "Geplant",
+        "Waiting": "Wartend",
+        "Interviewing": "Im Interview",
+        "Decision_needed": "Entscheidung nötig",
+        "No_hire": "Absage / Kein Angebot",
+        "Done": "Erledigt",
+        "No_answer": "Keine Antwort"
+    },
+    "JobStage": {
+        "CV": "Lebenslauf",
+        "1st_interview": "1. Gespräch",
+        "2nd_interview": "2. Gespräch",
+        "Tech_Challenge": "Tech Challenge",
+        "Last_Interview": "Finales Interview",
+        "Offer": "Angebot"
+    },
+    "AddJobModal": {
+        "title": "Neue Bewerbung hinzufügen",
+        "dateApplied": "Beworben am",
+        "company": "Firmenname",
+        "role": "Rolle / Position",
+        "link": "Job Link (Optional)",
+        "status": "Anfangsstatus",
+        "notes": "Notizen",
+        "cancel": "Abbrechen",
+        "add": "Hinzufügen",
+        "adding": "Wird hinzugefügt..."
+    },
+    "Filters": {
+        "title": "Filter",
+        "status": "Status",
+        "stage": "Phase",
+        "company": "Firma",
+        "clear": "Filter löschen"
+    }
+}
