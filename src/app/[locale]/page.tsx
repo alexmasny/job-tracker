@@ -2,7 +2,7 @@
 'use client';
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import JobFilters from '@/components/JobFilters';
 import AddJobModal from '@/components/AddJobModal';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -22,6 +22,7 @@ export default function Home() {
     const t = useTranslations('HomePage');
     const tStatus = useTranslations('JobStatus');
     const router = useRouter();
+    const locale = useLocale();
     const [jobs, setJobs] = useState<Job[]>([]);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -228,7 +229,7 @@ export default function Home() {
                                         onClick={(e) => {
                                             const target = e.target as HTMLElement;
                                             if (target.closest('a') || target.closest('button')) return;
-                                            router.push(`/jobs/${job.id}`);
+                                            router.push(`/${locale}/jobs/${job.id}`);
                                         }}
                                         className="bg-background border border-border rounded-lg p-4 shadow-sm active:scale-[0.98] transition-transform cursor-pointer relative"
                                     >
@@ -294,7 +295,7 @@ export default function Home() {
                                                     // Prevent navigation if clicking on a button or link inside the row
                                                     const target = e.target as HTMLElement;
                                                     if (target.closest('a') || target.closest('button')) return;
-                                                    router.push(`/jobs/${row.original.id}`);
+                                                    router.push(`/${locale}/jobs/${row.original.id}`);
                                                 }}
                                                 className="hover:bg-blue-50 dark:hover:bg-blue-900/20 transition group cursor-pointer"
                                             >
