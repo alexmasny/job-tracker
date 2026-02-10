@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "dotenvx run -- next dev",
-    "build": "dotenvx run -- next build",
-    "start": "dotenvx run -- next start",
+    "exec": "op run --env-file=\"./.env.keys\" -- dotenvx run --",
+    "dev": "npm run exec next dev",
+    "build": "npm run exec next build",
+    "start": "npm run exec next start",
     "lint": "next lint",
     "test": "vitest run"
   },
