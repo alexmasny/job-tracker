@@ -3,6 +3,7 @@
         "title": "JobTracker",
         "results": "{count} Results",
         "addApplication": "Add Application",
+        "add": "Add",
         "showFilters": "Show Filters",
         "hideFilters": "Hide Filters",
         "activeFilters": "Active Filters",

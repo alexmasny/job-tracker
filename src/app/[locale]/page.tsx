@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import JobFilters from '@/components/JobFilters';
 import AddJobModal from '@/components/AddJobModal';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { DEFAULT_ACTIVE_STATUSES } from '@/lib/jobConstants';
 import type { JobStatus, JobStage } from '@/lib/jobConstants';
 import type { Job } from '@/lib/types';
@@ -164,12 +165,16 @@ export default function Home() {
                         {t('results', { count: filteredJobs.length })}
                     </span>
                 </div>
-                <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium transition shadow-sm flex items-center gap-2"
-                >
-                    <span>+</span> {t('addApplication')}
-                </button>
+                <div className="flex items-center gap-3">
+                    <LanguageSwitcher />
+                    <button
+                        onClick={() => setIsModalOpen(true)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium transition shadow-sm flex items-center gap-2"
+                    >
+                        <span>+</span> <span className="hidden sm:inline">{t('addApplication')}</span>
+                        <span className="sm:hidden">{t('add')}</span>
+                    </button>
+                </div>
             </header>
 
             <div className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-8 flex flex-col md:flex-row gap-6 md:gap-8 items-start">

@@ -3,6 +3,7 @@
         "title": "JobTracker",
         "results": "{count} Ergebnisse",
         "addApplication": "Bewerbung hinzufügen",
+        "add": "Hinzufügen",
         "showFilters": "Filter anzeigen",
         "hideFilters": "Filter verbergen",
         "activeFilters": "Aktive Filter",
