@@ -8,3 +8,4 @@
 - Follow the YAGNI (You Aren't Gonna Need It) principle, adding features only when they are required.
 - Use design patterns like Factory, Singleton, and Observer to solve common problems and improve code organization.
 - Use code review and pair programming to catch bugs and improve code quality.
+- Prioritize component-based architecture: break down complex pages into reusable, single-responsibility components to improve maintainability and readability.
