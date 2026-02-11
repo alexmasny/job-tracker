@@ -4,23 +4,25 @@ A powerful and intuitive job application tracking system built with Next.js and 
 
 ## Features
 
--   **Google Sheets Integration**: All data is stored in your own Google Sheet, giving you full control and easy export/import capabilities.
--   **Status Tracking**: Visual pipeline for your applications (Waiting, Interviewing, Offer, No Hire, etc.).
--   **Activity Logging**: Track every interaction, from initial application to final offer.
--   **Clean UI**: A modern, responsive interface to manage your job search efficiently.
--   **Automated Migration**: Scripts to easily import existing data from CSV files.
+- **Google Sheets Integration**: All data is stored in your own Google Sheet, giving you full control and easy export/import capabilities.
+- **Status Tracking**: Visual pipeline for your applications (Waiting, Interviewing, Offer, No Hire, etc.).
+- **Activity Logging**: Track every interaction, from initial application to final offer.
+- **Clean UI**: A modern, responsive interface to manage your job search efficiently.
+- **Automated Migration**: Scripts to easily import existing data from CSV files.
 
 ## Prerequisites
 
 Before you begin, ensure you have the following installed:
--   [Node.js](https://nodejs.org/) (v18 or later)
--   npm, yarn, pnpm, or bun
+
+- [Node.js](https://nodejs.org/) (v18 or later)
+- npm, yarn, pnpm, or bun
 
 You will also need a Google Cloud Platform account to set up the Sheets API.
 
 ## Installation
 
 1.  **Clone the repository:**
+
     ```bash
     git clone https://github.com/yourusername/job-tracker.git
     cd job-tracker
@@ -40,6 +42,7 @@ You will also need a Google Cloud Platform account to set up the Sheets API.
 This project requires a Google Service Account to interact with your Google Sheets. Follow these steps carefully:
 
 ### 1. Google Cloud Setup
+
 1.  Go to the [Google Cloud Console](https://console.cloud.google.com/).
 2.  Create a new project (e.g., "Job Tracker").
 3.  Enable the **Google Sheets API** for your project.
@@ -47,11 +50,13 @@ This project requires a Google Service Account to interact with your Google Shee
 5.  Create a new JSON key for this service account and download it. **Keep this file secure.**
 
 ### 2. Google Sheet Setup
+
 1.  Create a new Google Sheet.
 2.  Share the sheet with the `client_email` found in your downloaded JSON key file (give "Editor" access).
 3.  Copy the Sheet ID from the URL (it's the long string between `/d/` and `/edit`).
 
 ### 3. Environment Variables
+
 1.  Copy the example environment file:
     ```bash
     cp .env.example .env
@@ -69,6 +74,7 @@ This project requires a Google Service Account to interact with your Google Shee
 ## Usage
 
 ### Development Server
+
 Start the application in development mode:
 
 ```bash
@@ -78,6 +84,7 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) to view your job tracker.
 
 ### Migration (Optional)
+
 If you have existing data in a CSV file, you can use the migration script. Place your CSV file as `import.csv` in the root directory and run:
 
 ```bash
@@ -89,6 +96,7 @@ npm run migrate
 ## Deployment
 
 This app is optimized for deployment on [Vercel](https://vercel.com).
+
 1.  Push your code to a Git repository.
 2.  Import the project into Vercel.
 3.  Add the environment variables (`GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GOOGLE_SHEET_ID`) in the Vercel project settings.
