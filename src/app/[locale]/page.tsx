@@ -127,21 +127,6 @@ export default function Home() {
             header: t('table.dateApplied'),
             cell: info => <span className="text-sm text-muted-foreground">{info.getValue()}</span>,
         }),
-        columnHelper.accessor('link', {
-            header: t('table.actions'),
-            enableSorting: false,
-            cell: info => info.getValue() ? (
-                <a
-                    href={info.getValue() || '#'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-700 bg-indigo-100 hover:bg-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/50 dark:hover:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                    {t('table.jobLink')}
-                </a>
-            ) : null,
-        }),
     ], [columnHelper, t, tStatus]);
 
     const table = useReactTable({

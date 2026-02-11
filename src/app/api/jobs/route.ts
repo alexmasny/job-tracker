@@ -72,7 +72,7 @@ export async function POST(request: Request) {
             job_id: newJobId,
             date: finalDate,
             action: '📨 Bewerbung abgeschickt',
-            notes: 'Initial application'
+            notes: body.notes || '',
         });
 
         // 3. Clear Cache so next read is fresh
