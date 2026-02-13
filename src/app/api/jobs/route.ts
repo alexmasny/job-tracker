@@ -1,7 +1,7 @@
 // src/app/api/jobs/route.ts
 import { NextResponse } from 'next/server';
 
-import { toGermanDateFromIso } from '@/lib/dateUtils';
+import { getTodayDeDate, normalizeDate } from '@/lib/dateUtils';
 import { loadSheets } from '@/lib/googleSheets';
 import { getCachedData, invalidateCache } from '@/lib/store';
 
@@ -53,8 +53,7 @@ export async function POST(request: Request) {
 
     // --- DATE LOGIC ---
     // By default, we take today
-    const finalDate =
-      toGermanDateFromIso(body.date) || new Date().toLocaleDateString('de-DE');
+    const finalDate = normalizeDate(body.date) || getTodayDeDate();
 
     // 1. Add Job to Sheet (Always direct write)
     const newJobId = crypto.randomUUID();
