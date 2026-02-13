@@ -15,6 +15,7 @@ const CACHE_TTL = 60 * 1000; // 1 Minute (in milliseconds)
 
 // Helper to map a raw row to a clean Job object
 function mapJob(row: GoogleSpreadsheetRow): Job {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const raw = (row as any)._rawData;
   // Use fallback index access in case headers are wonky
   return {
@@ -25,6 +26,7 @@ function mapJob(row: GoogleSpreadsheetRow): Job {
     stage: row.get('stage') || raw[4],
     link: row.get('link') || raw[5],
     date_applied: normalizeDate(row.get('date_applied') || raw[6]),
+    latest_event_date: normalizeDate(row.get('date_applied') || raw[6]),
     notes: row.get('notes') || raw[7],
     description: row.get('description') || raw[8] || '',
     activities: [], // Will be filled later
@@ -33,6 +35,7 @@ function mapJob(row: GoogleSpreadsheetRow): Job {
 
 // Helper to map a raw row to a clean Activity object
 function mapActivity(row: GoogleSpreadsheetRow): Activity {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const raw = (row as any)._rawData;
   return {
     id: row.get('id') || raw[0],

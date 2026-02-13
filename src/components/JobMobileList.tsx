@@ -53,7 +53,7 @@ export default function JobMobileList({
                 <span className="text-foreground font-medium">{job.stage}</span>
               </span>
               <span>
-                {t('table.dateApplied')}: {job.date_applied}
+                {t('table.latestEventDate')}: {job.latest_event_date}
               </span>
             </div>
             {job.link && (

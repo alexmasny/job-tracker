@@ -12,6 +12,26 @@ import React, { useMemo } from 'react';
 
 import type { Job } from '@/lib/types';
 
+function parseDeDateToTimestamp(date: string): number {
+  const match = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(date.trim());
+  if (!match) return Number.NEGATIVE_INFINITY;
+
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  const parsed = new Date(year, month - 1, day);
+
+  if (
+    parsed.getFullYear() !== year ||
+    parsed.getMonth() !== month - 1 ||
+    parsed.getDate() !== day
+  ) {
+    return Number.NEGATIVE_INFINITY;
+  }
+
+  return parsed.getTime();
+}
+
 interface JobTableProps {
   jobs: Job[];
   sorting: SortingState;
@@ -67,8 +87,11 @@ export default function JobTable({
           <span className="text-foreground text-sm">{info.getValue()}</span>
         ),
       }),
-      columnHelper.accessor('date_applied', {
-        header: t('table.dateApplied'),
+      columnHelper.accessor('latest_event_date', {
+        header: t('table.latestEventDate'),
+        sortingFn: (rowA, rowB, columnId) =>
+          parseDeDateToTimestamp(String(rowA.getValue(columnId))) -
+          parseDeDateToTimestamp(String(rowB.getValue(columnId))),
         cell: (info) => (
           <span className="text-muted-foreground text-sm">
             {info.getValue()}

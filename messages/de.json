@@ -15,6 +15,7 @@
       "status": "Status",
       "stage": "Phase",
       "dateApplied": "Beworben am",
+      "latestEventDate": "Letztes Ereignis",
       "actions": "Aktionen",
       "link": "Link"
     }

@@ -7,7 +7,7 @@
     "dev": "npm run exec next dev",
     "build": "npm run exec next build",
     "start": "npm run exec next start",
-    "lint": "next lint",
+    "lint": "npm run exec next lint",
     "test": "vitest run"
   },
   "dependencies": {
@@ -19,17 +19,20 @@
     "google-auth-library": "^10.5.0",
     "google-spreadsheet": "^5.0.2",
     "next": "16.1.5",
+    "next-intl": "^4.8.2",
     "react": "19.2.1",
     "react-dom": "19.2.1",
     "react-markdown": "^10.1.0"
   },
   "devDependencies": {
+    "@eslint/compat": "^2.0.2",
+    "@eslint/eslintrc": "^3.3.3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
-    "eslint": "^9",
+    "eslint": "^9.39.2",
     "eslint-config-next": "16.1.5",
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "eslint-plugin-tailwindcss": "^3.18.2",

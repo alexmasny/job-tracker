@@ -1,3 +1,5 @@
+/* eslint-disable no-console */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // scripts/migrate.ts
 import { parse } from 'csv-parse/sync';
 import fs from 'fs';
