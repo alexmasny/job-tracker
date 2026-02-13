@@ -1,7 +1,7 @@
 // src/app/api/jobs/[id]/route.ts
 import { NextResponse } from 'next/server';
 
-import { toGermanDateFromIso } from '@/lib/dateUtils';
+import { normalizeDate } from '@/lib/dateUtils';
 import { loadSheets } from '@/lib/googleSheets';
 import { getCachedData, invalidateCache } from '@/lib/store';
 
@@ -90,9 +90,7 @@ export async function PATCH(
 
         // --- DATE SYNC LOGIC ---
         if (body.date_applied) {
-          // 1. Convert YYYY-MM-DD -> DD.MM.YYYY
-          const germanDate =
-            toGermanDateFromIso(body.date_applied) || body.date_applied;
+          const germanDate = normalizeDate(body.date_applied) || body.date_applied;
 
           // 2. Update Job Sheet
           jobRow.set('date_applied', germanDate);
@@ -129,11 +127,12 @@ export async function PATCH(
     }
 
     if (body.type === 'ADD_ACTIVITY') {
+      const normalizedDate = normalizeDate(body.date) || body.date;
       // 1. Log the activity
       await activitiesSheet.addRow({
         id: crypto.randomUUID(),
         job_id: id,
-        date: body.date,
+        date: normalizedDate,
         action: body.action,
         notes: body.notes || '',
       });
@@ -163,6 +162,7 @@ export async function PATCH(
     }
 
     if (body.type === 'UPDATE_ACTIVITY') {
+      const normalizedDate = normalizeDate(body.date) || body.date;
       await activitiesSheet.loadHeaderRow();
       const actRows = await activitiesSheet.getRows();
       const actRow = actRows.find(
@@ -172,7 +172,7 @@ export async function PATCH(
       );
 
       if (actRow) {
-        actRow.set('date', body.date);
+        actRow.set('date', normalizedDate);
         actRow.set('action', body.action);
         actRow.set('notes', body.notes || '');
         await actRow.save();

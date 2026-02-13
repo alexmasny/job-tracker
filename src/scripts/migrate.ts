@@ -7,6 +7,8 @@ import { JWT } from 'google-auth-library';
 import { GoogleSpreadsheet } from 'google-spreadsheet';
 import path from 'path';
 
+import { normalizeDate } from '@/lib/dateUtils';
+
 // --- CONFIGURATION ---
 const CSV_FILENAME = 'import.csv';
 
@@ -121,7 +123,7 @@ async function migrate() {
         status: status,
         stage: stage || 'CV',
         link: link || '',
-        date_applied: date || '',
+        date_applied: normalizeDate(date || ''),
         notes: combinedNotes,
       });
 
@@ -129,7 +131,7 @@ async function migrate() {
         activitiesToInsert.push({
           id: crypto.randomUUID(),
           job_id: lastJobId,
-          date: date || '',
+          date: normalizeDate(date || ''),
           action: action,
           notes: 'Initial entry',
         });
@@ -138,7 +140,7 @@ async function migrate() {
       activitiesToInsert.push({
         id: crypto.randomUUID(),
         job_id: lastJobId,
-        date: date || '',
+        date: normalizeDate(date || ''),
         action: action,
         notes: combinedNotes,
       });

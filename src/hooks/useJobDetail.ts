@@ -1,7 +1,12 @@
 import { useForm } from '@tanstack/react-form';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { toGermanDateFromIso, toInputDate } from '@/lib/dateUtils';
+import {
+  getTodayDeDate,
+  normalizeDate,
+  toGermanDateFromIso,
+  toInputDate,
+} from '@/lib/dateUtils';
 import type { JobStage, JobStatus, JobWorkflowItem } from '@/lib/jobConstants';
 import type { Job } from '@/lib/types';
 
@@ -93,8 +98,7 @@ export function useJobDetail(id: string) {
       if (!job) return;
       setIsSubmitting(true);
 
-      const rawDate = value.date ? new Date(value.date) : new Date();
-      const formattedDate = rawDate.toLocaleDateString('de-DE');
+      const formattedDate = normalizeDate(value.date) || getTodayDeDate();
 
       const payload: AddActivityPayload = {
         type: 'ADD_ACTIVITY',
@@ -216,7 +220,7 @@ export function useJobDetail(id: string) {
     const payload: UpdateActivityPayload = {
       type: 'UPDATE_ACTIVITY',
       activityId,
-      date: values.date,
+      date: normalizeDate(values.date),
       action: values.action,
       notes: values.notes,
     };
