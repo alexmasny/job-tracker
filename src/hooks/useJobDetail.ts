@@ -14,6 +14,14 @@ type AddActivityPayload = {
   updateStage?: JobStage | null;
 };
 
+type UpdateActivityPayload = {
+  type: 'UPDATE_ACTIVITY';
+  activityId: string;
+  date: string;
+  action: string;
+  notes: string;
+};
+
 export function useJobDetail(id: string) {
   const [job, setJob] = useState<Job | null>(null);
   const [loading, setLoading] = useState(true);
@@ -177,6 +185,56 @@ export function useJobDetail(id: string) {
     }
   };
 
+  const saveDescription = async (description: string) => {
+    if (!job) return;
+    setIsSubmitting(true);
+    setJob({ ...job, description });
+
+    try {
+      await fetch(`/api/jobs/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'UPDATE_JOB',
+          description,
+        }),
+      });
+      await fetchJob();
+    } catch (e) {
+      console.error('Failed to update description', e);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const updateActivity = async (
+    activityId: string,
+    values: { date: string; action: string; notes: string }
+  ) => {
+    setIsSubmitting(true);
+
+    const payload: UpdateActivityPayload = {
+      type: 'UPDATE_ACTIVITY',
+      activityId,
+      date: values.date,
+      action: values.action,
+      notes: values.notes,
+    };
+
+    try {
+      await fetch(`/api/jobs/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      await fetchJob();
+    } catch (e) {
+      console.error('Failed to update activity', e);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleQuickActionClick = (workflowItem: JobWorkflowItem) => {
     form.setFieldValue('action', workflowItem.label);
     form.setFieldValue('notes', '');
@@ -200,6 +258,8 @@ export function useJobDetail(id: string) {
     form,
     saveJobDetails,
     updateJobField,
+    saveDescription,
+    updateActivity,
     handleQuickActionClick,
     notesInputRef,
   };

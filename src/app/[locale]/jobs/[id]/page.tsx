@@ -32,6 +32,8 @@ export default function JobDetailPage({
     form,
     saveJobDetails,
     updateJobField,
+    saveDescription,
+    updateActivity,
     handleQuickActionClick,
     notesInputRef,
   } = useJobDetail(id);
@@ -74,10 +76,18 @@ export default function JobDetailPage({
             )}
 
             {/* Description Card */}
-            <JobDescription description={job.description || ''} />
+            <JobDescription
+              description={job.description || ''}
+              isSubmitting={isSubmitting}
+              onSave={saveDescription}
+            />
 
             {/* Activity Log */}
-            <ActivityLog activities={job.activities} />
+            <ActivityLog
+              activities={job.activities}
+              isSubmitting={isSubmitting}
+              onSaveActivity={updateActivity}
+            />
           </div>
 
           {/* RIGHT COLUMN (Add Activity) */}

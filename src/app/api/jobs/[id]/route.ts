@@ -26,7 +26,18 @@ type AddActivityPayload = {
   updateStage?: string | null;
 };
 
-type JobPatchPayload = UpdateJobPayload | AddActivityPayload;
+type UpdateActivityPayload = {
+  type: 'UPDATE_ACTIVITY';
+  activityId: string;
+  date: string;
+  action: string;
+  notes?: string;
+};
+
+type JobPatchPayload =
+  | UpdateJobPayload
+  | AddActivityPayload
+  | UpdateActivityPayload;
 
 // GET: Fetch Single Job
 export async function GET(
@@ -148,6 +159,23 @@ export async function PATCH(
 
           if (changed) await jobRow.save();
         }
+      }
+    }
+
+    if (body.type === 'UPDATE_ACTIVITY') {
+      await activitiesSheet.loadHeaderRow();
+      const actRows = await activitiesSheet.getRows();
+      const actRow = actRows.find(
+        (r) =>
+          (r.get('id') || (r as any)._rawData[0]) === body.activityId &&
+          (r.get('job_id') || (r as any)._rawData[1]) === id
+      );
+
+      if (actRow) {
+        actRow.set('date', body.date);
+        actRow.set('action', body.action);
+        actRow.set('notes', body.notes || '');
+        await actRow.save();
       }
     }
 
