@@ -46,6 +46,8 @@ export function useJobDetail(id: string) {
       if (json.success) {
         const safeJob: Job = {
           ...json.data,
+          latest_event_date:
+            json.data.latest_event_date || json.data.date_applied || '',
           activities: Array.isArray(json.data.activities)
             ? json.data.activities
             : [],
@@ -97,13 +99,13 @@ export function useJobDetail(id: string) {
 
       // Optimistic UI Update
       if (pendingUpdates.status || pendingUpdates.stage) {
-        setJob((prev: any) =>
+        setJob((prev: Job | null) =>
           prev
             ? {
-                ...prev,
-                status: pendingUpdates.status || prev.status,
-                stage: pendingUpdates.stage || prev.stage,
-              }
+              ...prev,
+              status: pendingUpdates.status || prev.status,
+              stage: pendingUpdates.stage || prev.stage,
+            }
             : null
         );
       }

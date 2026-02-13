@@ -16,6 +16,7 @@ export interface Job {
   stage: JobStage;
   link: string;
   date_applied: string;
+  latest_event_date: string;
   notes: string;
   description: string;
   activities: Activity[];

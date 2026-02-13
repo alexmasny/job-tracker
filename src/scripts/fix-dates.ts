@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { JWT } from 'google-auth-library';
 import { GoogleSpreadsheet } from 'google-spreadsheet';
 

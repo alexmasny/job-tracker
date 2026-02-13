@@ -15,6 +15,7 @@
       "status": "Status",
       "stage": "Stage",
       "dateApplied": "Date Applied",
+      "latestEventDate": "Latest event",
       "actions": "Actions",
       "link": "Link"
     }
